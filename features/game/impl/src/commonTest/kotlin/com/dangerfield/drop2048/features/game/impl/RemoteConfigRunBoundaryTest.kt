@@ -1,6 +1,10 @@
 package com.dangerfield.drop2048.features.game.impl
 
 import com.dangerfield.drop2048.features.debug.NoDebugController
+import com.dangerfield.drop2048.features.debug.DebugController
+import com.dangerfield.drop2048.features.debug.DebugOverrides
+import com.dangerfield.drop2048.libraries.cascade.BlockValue
+import com.dangerfield.drop2048.libraries.cascade.blockOf
 import com.dangerfield.drop2048.features.debug.NoDiagnostics
 import com.dangerfield.drop2048.libraries.cascade.EngineConfig
 import com.dangerfield.drop2048.libraries.ads.InMemoryRunActivity
@@ -44,6 +48,16 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RemoteConfigRunBoundaryTest : CoroutineTest() {
+
+    @Test
+    fun `entering a prepared run consumes only its first queued block`() = runUnitTest {
+        val debug = FakeDebugController(DebugOverrides.PublisherDemo)
+        val viewModel = startedRun(MutableConfigMap(), debug)
+
+        assertEquals(blockOf(BlockValue.V2), viewModel.state.falling?.block)
+        assertEquals(8, debug.overrides.value.forcedBlocks.size)
+        assertEquals(blockOf(BlockValue.V4), debug.overrides.value.forcedBlocks.first())
+    }
 
     @Test
     fun `a run started with the server unreachable plays the compiled-in defaults`() {
@@ -118,9 +132,9 @@ class RemoteConfigRunBoundaryTest : CoroutineTest() {
     }
 }
 
-private fun startedRun(config: AppConfigMap): GameViewModel {
+private fun startedRun(config: AppConfigMap, debug: DebugController = NoDebugController): GameViewModel {
     val viewModel = GameViewModel(
-        runFactory = RealRunFactory(remoteEngineConfig(config), NoDebugController),
+        runFactory = RealRunFactory(remoteEngineConfig(config), debug),
         appCache = FakeAppCache(AppData(hasUserOnboarded = true)),
         savedRunStore = FakeSavedRunStore(),
         progress = FakeProgressRepository(),
@@ -128,7 +142,7 @@ private fun startedRun(config: AppConfigMap): GameViewModel {
         leaderboards = FakeLeaderboards(),
         clock = MutableClock(),
         appLifecycle = FakeAppLifecycle(),
-        debug = NoDebugController,
+        debug = debug,
         diagnostics = NoDiagnostics,
         adGate = FakeAdGate(),
         interstitials = FakeInterstitialGate(),

@@ -305,7 +305,7 @@ class GameViewModel(
         } else if (saved != null) {
             adoptSaved(saved)
         } else {
-            beginRun()
+            adopt(started)
         }
 
         updateState {
@@ -550,8 +550,6 @@ class GameViewModel(
         }
         drivePlayback()
     }
-
-    private fun beginRun() = adopt(runFactory.newRun())
 
     /**
      * Every timer cancelled and every per-drop scrap of playback state dropped.
