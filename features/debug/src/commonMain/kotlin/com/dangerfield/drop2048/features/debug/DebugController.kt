@@ -1,7 +1,10 @@
 package com.dangerfield.drop2048.features.debug
 
 import com.dangerfield.drop2048.libraries.cascade.Block
+import com.dangerfield.drop2048.libraries.cascade.BlockValue
 import com.dangerfield.drop2048.libraries.cascade.Cell
+import com.dangerfield.drop2048.libraries.cascade.Special
+import com.dangerfield.drop2048.libraries.cascade.blockOf
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 
@@ -70,6 +73,25 @@ data class DebugOverrides(
     companion object {
         /** No overrides at all: the run a player would have got. */
         val None = DebugOverrides()
+
+        val PublisherDemo: DebugOverrides
+            get() = DebugOverrides(
+                seed = 2048,
+                startLevel = 8,
+                preset = PresetBoard.PublisherDemo,
+                tickIntervalMs = 500,
+                forcedBlocks = listOf(
+                    blockOf(BlockValue.V2),
+                    blockOf(BlockValue.V4),
+                    blockOf(BlockValue.V4),
+                    blockOf(Special.STONE),
+                    blockOf(Special.BOMB),
+                    blockOf(Special.BOMB),
+                    blockOf(Special.BOMB),
+                    blockOf(BlockValue.V512),
+                    blockOf(BlockValue.V1024),
+                ),
+            )
     }
 }
 

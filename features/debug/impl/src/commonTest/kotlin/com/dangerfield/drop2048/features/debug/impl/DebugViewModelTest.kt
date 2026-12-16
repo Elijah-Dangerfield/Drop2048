@@ -82,6 +82,21 @@ class DebugViewModelTest : CoroutineTest() {
         assertEquals(null, scenario.controller.takeForcedBlock())
     }
 
+    @Test
+    fun publisherDemoCanBeReloaded() = runUnitTest {
+        val scenario = scenario()
+        scenario.viewModel.takeAction(DebugAction.SetPreset(PresetBoard.PublisherDemo))
+        val prepared = scenario.controller.overrides.value
+        repeat(3) { scenario.controller.takeForcedBlock() }
+        scenario.viewModel.takeAction(DebugAction.ToggleInvincible)
+        scenario.viewModel.takeAction(DebugAction.ToggleFreezeTimer)
+
+        scenario.viewModel.takeAction(DebugAction.SetPreset(PresetBoard.PublisherDemo))
+
+        assertEquals(prepared, scenario.controller.overrides.value)
+        assertTrue(scenario.controller.isDebugSession.value)
+    }
+
     /**
      * The soak plays the real engine with `tools/balance`'s real policies, which
      * is the point: a second scripted player would report a level that looks like

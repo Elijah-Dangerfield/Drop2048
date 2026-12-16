@@ -179,6 +179,7 @@ object DebugCopy {
         PresetBoard.CascadeChain -> "Cascade chain test"
         PresetBoard.StoneHeavy -> "Stone heavy"
         PresetBoard.Danger -> "Danger state"
+        PresetBoard.PublisherDemo -> "Publisher demo: chain, bombs, 2048"
     }
 
     /** A block's face, the way the board draws it: the number, or the special's initial. */

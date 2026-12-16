@@ -46,6 +46,8 @@ enum class PresetBoard {
 
     /** Row 1 occupied, so the danger state is on the moment the run starts. */
     Danger,
+
+    PublisherDemo,
     ;
 
     fun boardFor(cols: Int, rows: Int): Board {
@@ -57,6 +59,7 @@ enum class PresetBoard {
             CascadeChain -> empty.withAll(cascadeChain(cols, rows))
             StoneHeavy -> empty.withAll(stoneHeavy(cols, rows))
             Danger -> empty.withAll(danger(cols, rows))
+            PublisherDemo -> empty.withAll(publisherDemo(cols, rows))
         }
     }
 
@@ -130,6 +133,18 @@ enum class PresetBoard {
             put(Cell(0, row), blockOf(BlockValue.V2))
             put(Cell(cols - 1, row), blockOf(BlockValue.V4))
         }
+    }
+
+    private fun publisherDemo(cols: Int, rows: Int): Map<Cell, Block?> = buildMap {
+        val floor = rows - 1
+        put(Cell(0, floor - 2), blockOf(BlockValue.V2))
+        put(Cell(0, floor - 1), blockOf(BlockValue.V4))
+        put(Cell(0, floor), blockOf(BlockValue.V8))
+        put(Cell(1, floor), blockOf(BlockValue.V16))
+        put(Cell(2, floor), blockOf(BlockValue.V32))
+        put(Cell(3, floor), blockOf(BlockValue.V512))
+        put(Cell(cols - 1, floor - 1), blockOf(Special.STONE))
+        put(Cell(cols - 1, floor), blockOf(Special.STONE))
     }
 }
 

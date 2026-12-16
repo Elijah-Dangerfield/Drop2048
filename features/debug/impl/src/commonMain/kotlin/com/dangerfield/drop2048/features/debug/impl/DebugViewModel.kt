@@ -129,7 +129,13 @@ class DebugViewModel(
 
             is DebugAction.SetStartLevel -> override { it.copy(startLevel = action.level) }
             is DebugAction.SetTickInterval -> override { it.copy(tickIntervalMs = action.ms) }
-            is DebugAction.SetPreset -> override { it.copy(preset = action.preset) }
+            is DebugAction.SetPreset -> override {
+                if (action.preset == PresetBoard.PublisherDemo) {
+                    DebugOverrides.PublisherDemo
+                } else {
+                    it.copy(preset = action.preset)
+                }
+            }
             is DebugAction.QueueBlock -> override {
                 it.copy(forcedBlocks = it.forcedBlocks + action.block)
             }

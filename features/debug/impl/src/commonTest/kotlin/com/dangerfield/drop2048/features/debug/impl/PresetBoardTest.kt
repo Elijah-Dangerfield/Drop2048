@@ -1,13 +1,18 @@
 package com.dangerfield.drop2048.features.debug.impl
 
 import com.dangerfield.drop2048.features.debug.PresetBoard
+import com.dangerfield.drop2048.features.debug.DebugOverrides
+import com.dangerfield.drop2048.features.debug.applyTo
 import com.dangerfield.drop2048.libraries.cascade.BlockValue
 import com.dangerfield.drop2048.libraries.cascade.Cascade
 import com.dangerfield.drop2048.libraries.cascade.Cell
 import com.dangerfield.drop2048.libraries.cascade.EngineConfig
 import com.dangerfield.drop2048.libraries.cascade.Input
+import com.dangerfield.drop2048.libraries.cascade.ResolutionStep
+import com.dangerfield.drop2048.libraries.cascade.Special
 import com.dangerfield.drop2048.libraries.cascade.blockOf
 import com.dangerfield.drop2048.libraries.cascade.numberValue
+import com.dangerfield.drop2048.libraries.cascade.specialKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -146,6 +151,36 @@ class PresetBoardTest {
         val board = PresetBoard.StoneHeavy.boardFor(config.cols, config.rows)
         val stones = board.occupiedCells.count { board[it]?.numberValue == null }
         assertTrue(stones > board.occupiedCells.size / 2, "only $stones of ${board.occupiedCells.size}")
+    }
+
+    @Test
+    fun `publisher demo chains clears stones with bombs and finishes with a 2048 burst`() {
+        val demo = DebugOverrides.PublisherDemo
+        var state = demo.applyTo(Cascade.newGame(seed = 2048, config = config))
+        val columns = listOf(0, 0, 0, 1, 1, config.cols - 1, config.cols - 1, 3, 3)
+        val detonations = mutableListOf<ResolutionStep.Detonation>()
+
+        demo.forcedBlocks.zip(columns).forEachIndexed { index, (block, column) ->
+            state = state.copy(falling = state.falling?.copy(block = block))
+            while (state.falling!!.cell.col != column) {
+                val input = if (state.falling!!.cell.col < column) Input.MoveRight else Input.MoveLeft
+                state = Cascade.apply(state, input).state
+            }
+            val before = state.board
+            val transition = Cascade.apply(state, Input.Lock)
+            state = transition.state
+            if (index == 0) assertTrue(transition.transcript.merges.size >= 5)
+            transition.transcript.steps.filterIsInstance<ResolutionStep.Detonation>().forEach {
+                assertTrue(it.destroyed.any { cell -> before[cell]?.specialKind == Special.STONE })
+                detonations += it
+            }
+            if (index < columns.lastIndex) assertTrue(transition.transcript.bursts.isEmpty())
+            else assertEquals(config.rows - 1, transition.transcript.bursts.single().row)
+            assertTrue(!state.isOver, "demo ended on drop ${index + 1}")
+        }
+
+        assertEquals(3, detonations.size)
+        assertTrue(state.board.isClear)
     }
 
     private companion object {
