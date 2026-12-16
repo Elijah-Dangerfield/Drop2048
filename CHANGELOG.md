@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.2](https://github.com/Elijah-Dangerfield/Drop2048/compare/v0.3.1...v0.3.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ads:** remove the banner immediately when Pro activates ([2fba7dd](https://github.com/Elijah-Dangerfield/Drop2048/commit/2fba7dd162e034d0edaf422108d0f790c0110cc0))
+* **debug:** preserve the first queued block on game entry ([8ea9c24](https://github.com/Elijah-Dangerfield/Drop2048/commit/8ea9c24be3b96ccc6c980783b773458427a8d6a6))
+
 ## [0.3.1](https://github.com/Elijah-Dangerfield/Drop2048/compare/v0.3.0...v0.3.1) (2026-10-02)
 
 
