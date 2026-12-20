@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,6 +27,8 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -186,8 +189,6 @@ fun GamePrimaryButton(
 }
 
 /**
- * `DROP` beside a rocking `2048` chip.
- *
  * The rock is 3 seconds and ±3°, which is slow enough to read as a toy rather
  * than as a loading spinner. It holds still under `LocalInspectionMode` and under
  * reduce motion — this one is decoration, so unlike the landing ghost it can stop
@@ -210,14 +211,16 @@ fun Wordmark(modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(WordmarkGap),
-        modifier = modifier,
+        modifier = modifier.clearAndSetSemantics { contentDescription = "Doublestack" },
     ) {
         BasicText(
             text = WordmarkText,
+            modifier = Modifier.weight(1.1f, fill = false),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = WordmarkSize),
             style = TextStyle(
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = WordmarkSize,
                 color = GameColors.Ink,
                 shadow = Shadow(
                     color = GameColors.WordmarkShadow,
@@ -228,13 +231,15 @@ fun Wordmark(modifier: Modifier = Modifier) {
         )
         BasicText(
             text = ChipText,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = ChipSize),
             style = TextStyle(
                 fontFamily = FredokaFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = ChipSize,
                 color = GameColors.OnAccentYellow,
             ),
             modifier = Modifier
+                .weight(1f, fill = false)
                 .graphicsLayer { rotationZ = if (still) 0f else rock.value }
                 .deepFace(
                     color = GameColors.AccentYellow,
@@ -410,15 +415,15 @@ private val QuietPadding: Dp = 4.dp
  */
 private val QuietTouchFloor: Dp = 48.dp
 
-private const val WordmarkText = "DROP"
-private const val ChipText = "2048"
-private val WordmarkGap: Dp = 10.dp
-private val WordmarkSize = 36.sp
+private const val WordmarkText = "DOUBLE"
+private const val ChipText = "STACK"
+private val WordmarkGap: Dp = 7.dp
+private val WordmarkSize = 30.sp
 private const val WordmarkShadowDrop = 4f
-private val ChipSize = 25.sp
+private val ChipSize = 23.sp
 private val ChipRadius: Dp = 15.dp
 private val ChipDepth: Dp = 5.dp
-private val ChipPaddingX: Dp = 13.dp
+private val ChipPaddingX: Dp = 10.dp
 private val ChipPaddingY: Dp = 8.dp
 private const val RockDegrees = 3f
 private const val RockMillis = 3000

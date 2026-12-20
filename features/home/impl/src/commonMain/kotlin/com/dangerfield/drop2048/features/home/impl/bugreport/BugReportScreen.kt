@@ -71,7 +71,7 @@ fun BugReportScreen(
             VerticalSpacerD1000()
 
             if (state.hasContext) {
-                SectionCard(title = "Captured details") {
+                SectionCard(title = "Report details") {
                     state.contextMessage?.let {
                         Text(
                             text = it,
@@ -89,7 +89,7 @@ fun BugReportScreen(
 
                     state.logId?.let {
                         SummaryRow(
-                            label = "Report id",
+                            label = "Report ID",
                             value = it
                         )
                     }

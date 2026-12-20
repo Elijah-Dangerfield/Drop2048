@@ -18,7 +18,7 @@
 	  INFOPLIST_KEY_CFBundleDisplayName.
 	-->
 	<key>NSUserNotificationsUsageDescription</key>
-	<string>We'd like to send you notifications.</string>
+	<string>Doublestack can send you notifications about the game.</string>
 	<!--
 	  AdMob reads this before any app code runs, which is why the ad unit ids
 	  live in shared Kotlin (`AdUnits.kt`) and the *app* id lives here. This
@@ -37,7 +37,7 @@
 	  without this key.
 	-->
 	<key>NSUserTrackingUsageDescription</key>
-	<string>This lets us show ads that are more relevant to you. Doublestack is free because of them.</string>
+	<string>We use your activity across apps and websites to personalize ads in Doublestack.</string>
 	<!--
 	  SKAdNetwork attribution. Every buyer Google may serve through has to be
 	  named here or its installs cannot be attributed: the ads still serve, the

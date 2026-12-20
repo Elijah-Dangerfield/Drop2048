@@ -14,25 +14,25 @@
         holding. Everything else here is written without naming a control at all,
         which is why there is no third copy of it.
     -->
-    <string name="tutorial_steer_title">Put it on the outline</string>
-    <string name="tutorial_steer_body_drag">Drag anywhere on the board. The block follows your finger.</string>
-    <string name="tutorial_steer_body_arrows">The arrows walk the block across, one column a tap.</string>
-    <string name="tutorial_first_drop_title">Now drop it</string>
-    <string name="tutorial_first_drop_body_drag">Nothing falls on its own. Flick down and it goes straight to the bottom.</string>
-    <string name="tutorial_first_drop_body_arrows">Nothing falls on its own. Tap ▼ and it goes straight to the bottom.</string>
-    <string name="tutorial_first_merge_title">Four</string>
-    <string name="tutorial_first_merge_body">Two matching numbers become one that is twice as big. That is the whole game.</string>
-    <string name="tutorial_second_title">Again</string>
-    <string name="tutorial_second_body_drag">Line it up, then flick down to put it there.</string>
-    <string name="tutorial_second_body_arrows">Line it up, then tap ▼ to put it there.</string>
-    <string name="tutorial_third_title">You will do that a lot</string>
-    <string name="tutorial_third_body">It is how you set the pace instead of waiting for one.</string>
-    <string name="tutorial_watch_title">Watch this one</string>
-    <string name="tutorial_watch_body">Drop it wherever it fits.</string>
-    <string name="tutorial_burst_title">Last one</string>
-    <string name="tutorial_burst_body">512 onto 512 makes 1024. You can see what that makes.</string>
-    <string name="tutorial_handoff_title">Now for real</string>
-    <string name="tutorial_handoff_body">The clock starts. Blocks fall on their own from here.</string>
+    <string name="tutorial_steer_title">Aim for the outline</string>
+    <string name="tutorial_steer_body_drag">Drag left on the board until the 2 is above the outline.</string>
+    <string name="tutorial_steer_body_arrows">Tap the left arrow until the 2 is above the outline.</string>
+    <string name="tutorial_first_drop_title">Drop the 2</string>
+    <string name="tutorial_first_drop_body_drag">Flick down to land beside the other 2.</string>
+    <string name="tutorial_first_drop_body_arrows">Tap ▼ to land beside the other 2.</string>
+    <string name="tutorial_first_merge_title">Two 2s make a 4</string>
+    <string name="tutorial_first_merge_body">Matching blocks merge side by side or on top of each other.</string>
+    <string name="tutorial_second_title">Make an 8</string>
+    <string name="tutorial_second_body_drag">Flick down to drop the 4 next to its match.</string>
+    <string name="tutorial_second_body_arrows">Tap ▼ to drop the 4 next to its match.</string>
+    <string name="tutorial_third_title">Make a 16</string>
+    <string name="tutorial_third_body">Drop the 8 beside or on top of the other 8.</string>
+    <string name="tutorial_watch_title">Start a chain</string>
+    <string name="tutorial_watch_body">Drop the 4 and watch how many times it merges.</string>
+    <string name="tutorial_burst_title">Clear a row</string>
+    <string name="tutorial_burst_body">Drop the 512. The two 1024s will merge into a 2048 and clear the row.</string>
+    <string name="tutorial_handoff_title">Ready to play?</string>
+    <string name="tutorial_handoff_body">Blocks now fall on their own. You can still drop them early.</string>
     <string name="tutorial_got_it">Got it</string>
     <string name="tutorial_ok">OK</string>
     <string name="tutorial_begin">Play</string>
@@ -71,7 +71,7 @@
     <string name="game_callout_board_cleared">SWEPT!</string>
 
     <string name="game_play">Play</string>
-    <string name="game_start_body">Blocks fall on their own. Slide one under its twin and they double. Hit 2048 and the whole row bursts.</string>
+    <string name="game_start_body">Drop matching numbers next to each other to double them. Make a 2048 to clear the row.</string>
     <string name="game_tap_to_resume">tap to resume</string>
     <string name="game_new_best">new best!</string>
     <string name="game_best_score">best %1$s</string>
@@ -86,7 +86,7 @@
          sits a thumb-width from Restart. Always shown since the owner ruling of
          2026-09-20; the setting that could turn it off is gone. -->
     <string name="game_quit_confirm_title">Quit this run?</string>
-    <string name="game_quit_confirm_body">The board goes away. The run is kept, so you can pick it back up.</string>
+    <string name="game_quit_confirm_body">Tap Play to pick up where you left off.</string>
     <string name="game_quit_confirm_action">Quit</string>
     <string name="game_quit_confirm_cancel">Keep playing</string>
 
@@ -96,7 +96,7 @@
     <string name="game_stats">Stats</string>
 
     <string name="stats_title">Stats</string>
-    <string name="stats_empty">No runs yet. Finish one and this fills in.</string>
+    <string name="stats_empty">Finish a run to see your stats here.</string>
     <!-- The high score. "Best endless run" until the owner ruling of
          2026-09-20: it read that way to tell it from a Daily score, and D27
          removed the Daily, so it was distinguishing itself from nothing. -->
@@ -104,14 +104,14 @@
     <string name="stats_runs_played">Runs played</string>
     <string name="stats_average">Average score</string>
     <string name="stats_recent">Recent runs</string>
-    <string name="stats_bests">Bests</string>
+    <string name="stats_bests">Personal bests</string>
     <string name="stats_lifetime">Lifetime</string>
     <string name="stats_none_yet">None yet</string>
     <string name="stats_highest_level">Highest level</string>
-    <string name="stats_highest_tier">Highest tier</string>
+    <string name="stats_highest_tier">Biggest block</string>
     <string name="stats_total_merges">Total merges</string>
     <string name="stats_blocks_placed">Blocks placed</string>
-    <string name="stats_longest_cascade">Longest cascade</string>
+    <string name="stats_longest_cascade">Longest chain</string>
     <string name="stats_most_bursts">Most bursts in a run</string>
     <string name="stats_lifetime_bursts">Lifetime bursts</string>
     <string name="stats_playtime">Total playtime</string>
@@ -130,7 +130,7 @@
     -->
     <string name="settings_title">Settings</string>
 
-    <string name="settings_section_sound">Sound and feel</string>
+    <string name="settings_section_sound">Sound and vibration</string>
     <string name="settings_sound_effects">Sound effects</string>
     <string name="settings_haptics">Vibration</string>
     <string name="settings_haptics_off">Off</string>
@@ -143,9 +143,9 @@
          screen rather than as the name of a scheme, because "both" is only
          meaningful to somebody who already knows what the other two are. -->
     <string name="settings_arrow_buttons">Show arrow buttons</string>
-    <string name="settings_arrow_buttons_hint">Puts a row of buttons under the board. Dragging keeps working either way.</string>
+    <string name="settings_arrow_buttons_hint">Adds arrows below the board. You can still drag.</string>
     <string name="settings_ghost">Landing outline</string>
-    <string name="settings_ghost_hint">Shows the cell the block will land in.</string>
+    <string name="settings_ghost_hint">Shows where the block will land.</string>
 
     <!-- SPEC 16. Colour never carries meaning alone here: the number is on every
          block face in every palette, always. -->
@@ -157,23 +157,23 @@
     <string name="settings_palette_tritanopia">Tritanopia</string>
     <string name="settings_palette_high_contrast">High contrast</string>
     <string name="settings_large_numbers">Larger block numbers</string>
-    <string name="settings_large_numbers_hint">Bigger numerals on every block face.</string>
+    <string name="settings_large_numbers_hint">Enlarges the numbers without resizing the board.</string>
 
     <string name="settings_section_game">Game</string>
-    <string name="settings_replay_tutorial">Play the tutorial again</string>
-    <string name="settings_replay_tutorial_hint">Six guided drops. Your run and your scores are untouched.</string>
+    <string name="settings_replay_tutorial">Replay tutorial</string>
+    <string name="settings_replay_tutorial_hint">Try six practice drops without changing your run or scores.</string>
 
     <string name="settings_section_pro">Doublestack Pro</string>
     <string name="settings_pro_status">Pro</string>
     <string name="settings_pro_active">Active</string>
     <string name="settings_pro_inactive">Not active</string>
     <string name="settings_pro_upgrade">Go Pro</string>
-    <string name="settings_pro_hint">No interstitials, and your continue without watching an ad.</string>
+    <string name="settings_pro_hint">Play without ads, even when you continue a run.</string>
     <string name="settings_restore">Restore purchases</string>
-    <string name="settings_restore_working">Asking the store…</string>
-    <string name="settings_restore_restored">Pro restored. Thank you.</string>
-    <string name="settings_restore_nothing">Nothing to restore on this device.</string>
-    <string name="settings_restore_unavailable">Could not reach the store. Try again in a moment.</string>
+    <string name="settings_restore_working">Restoring purchases…</string>
+    <string name="settings_restore_restored">Pro restored.</string>
+    <string name="settings_restore_nothing">No Pro purchase found on this account.</string>
+    <string name="settings_restore_unavailable">Couldn’t reach the store. Try again later.</string>
 
     <string name="settings_section_privacy">Privacy and legal</string>
     <string name="settings_privacy_policy">Privacy policy</string>
@@ -185,35 +185,35 @@
          settings_ prefix because the copy is quoted by name in Telemetry's
          contract KDoc and in the tests that hold it. -->
     <string name="settings_diagnostics">Send diagnostics with feedback</string>
-    <string name="settings_diagnostics_hint">Attaches your device model and build number. Never your board, your scores or anything you typed elsewhere.</string>
+    <string name="settings_diagnostics_hint">Includes your device model, build number and a session log. Your board, scores and other text you’ve typed stay out of the log.</string>
 
     <string name="settings_section_data">Your data</string>
     <string name="settings_reset_progress">Reset progress</string>
-    <string name="settings_reset_progress_hint">Clears every run, score and stat. Your settings stay.</string>
+    <string name="settings_reset_progress_hint">Clears your runs and stats. You keep your settings.</string>
     <string name="settings_delete_data">Delete local data</string>
-    <string name="settings_delete_data_hint">Everything above, plus the record this device keeps of you.</string>
+    <string name="settings_delete_data_hint">Clears your progress and replaces your install ID.</string>
 
     <!-- The install id row, under Delete local data. The id is the only key on
          anything held off the device, so it is what nightjarlabs.llc/delete-data
          asks for. The supporting copy has to stop it reading as an account
          number in an app that has no accounts. -->
     <string name="settings_install_id">Install ID</string>
-    <string name="settings_install_id_hint">Your reference for a data deletion request at nightjarlabs.llc/delete-data. Not an account, and not tied to you. Tap to copy.</string>
-    <string name="settings_install_id_copied">Copied.</string>
+    <string name="settings_install_id_hint">Tap to copy this ID. You’ll need it at nightjarlabs.llc/delete-data to delete records you’ve already sent.</string>
+    <string name="settings_install_id_copied">Install ID copied.</string>
 
     <!-- Two steps, and the second one asks for a typed word. There is no
          account and no server copy, so a reset here is final in a way it is not
          in an app that can restore. -->
     <string name="settings_reset_warn_title">Reset your progress?</string>
-    <string name="settings_reset_warn_body">Every run, every score and every stat goes. There is no backup and no way to undo this.</string>
+    <string name="settings_reset_warn_body">This permanently deletes all runs, scores and stats on this device.</string>
     <string name="settings_reset_confirm_title">Type RESET to confirm</string>
-    <string name="settings_reset_confirm_body">This is the last step.</string>
+    <string name="settings_reset_confirm_body">You can’t undo this or recover your scores.</string>
     <string name="settings_reset_confirm_word">RESET</string>
     <string name="settings_reset_confirm_label">Confirmation</string>
     <string name="settings_reset_done">Progress reset.</string>
 
     <string name="settings_delete_warn_title">Delete local data?</string>
-    <string name="settings_delete_warn_body">Your runs, your stats and the record this device keeps of you. The tutorial will run again next launch.</string>
+    <string name="settings_delete_warn_body">This permanently erases your progress and replaces your install ID. Copy the ID first to request deletion of records you’ve already sent.</string>
     <string name="settings_delete_done">Local data deleted.</string>
 
     <string name="settings_cancel">Cancel</string>
@@ -234,7 +234,7 @@
         licence now, because naming one is the thing that goes stale.
     -->
     <string name="licenses_title">Open source licences</string>
-    <string name="licenses_body">Doublestack is built on work other people gave away. Below is every third-party component in the release build, grouped by the licence it is published under, with the address where you can read that licence in full. The two fonts are listed too, though they are not code.</string>
+    <string name="licenses_body">Libraries and fonts are grouped by licence.</string>
     <string name="licenses_count">%1$d components</string>
 
     <!--
@@ -245,50 +245,49 @@
         operator during an incident and shown verbatim, so it cannot be a
         resource.
     -->
-    <string name="gate_force_update_title">Time to update</string>
-    <string name="gate_force_update_body">This version of Doublestack is too old to keep playing. The update is quick.</string>
-    <string name="gate_force_update_action">Get the update</string>
+    <string name="gate_force_update_title">Update required</string>
+    <string name="gate_force_update_body">Install the latest version of Doublestack to keep playing.</string>
+    <string name="gate_force_update_action">Update</string>
 
-    <string name="gate_maintenance_title">Back shortly</string>
+    <string name="gate_maintenance_title">Down for maintenance</string>
 
-    <string name="gate_legal_title">A quick update to our terms</string>
-    <string name="gate_legal_body">We have changed the terms of use and the privacy policy. Have a read, then carry on.</string>
+    <string name="gate_legal_title">Updated terms and privacy policy</string>
+    <string name="gate_legal_body">Review the changes and accept them to keep playing.</string>
     <string name="gate_legal_accept">Accept and play</string>
 
-    <string name="notice_soft_update">A newer version of Doublestack is out.</string>
+    <string name="notice_soft_update">A Doublestack update is available.</string>
     <string name="notice_soft_update_action">Update</string>
-    <string name="notice_legal">Our terms and privacy policy have been updated. Closing this accepts them.</string>
-    <string name="notice_legal_action">Read them</string>
+    <string name="notice_legal">Closing this notice means you accept the updated terms and privacy policy.</string>
+    <string name="notice_legal_action">Review changes</string>
     <string name="notice_dismiss">Dismiss</string>
 
     <!--
         The blocking navigation surfaces in :libraries:navigation:impl — the 403
         access-denied screen, and the unrecoverable error screen and its dialog
-        twin. The aside under the report button is deliberately in the author's
-        voice; it is the only joke in the app and it is load-bearing for tone.
+        twin.
     -->
     <string name="nav_access_denied_appeal">Appeal this decision</string>
-    <string name="nav_error_report">Report to developers</string>
-    <string name="nav_error_report_aside">(which is me cause I wrote myself)</string>
+    <string name="nav_error_report">Report a bug</string>
+    <string name="nav_error_report_aside">You can add details before sending.</string>
 
     <!-- The template's placeholder home screen. Still registered because the
          feedback and bug-report flows hang off it. -->
     <string name="home_title">Doublestack</string>
-    <string name="home_body">This is your starting point.</string>
+    <string name="home_body">What would you like to tell us?</string>
     <string name="home_feedback">Send feedback</string>
     <string name="home_bug_report">Report a bug</string>
 
     <string name="feedback_title">Send feedback</string>
-    <string name="feedback_intro">We would love to hear from you.</string>
+    <string name="feedback_intro">What do you think of Doublestack?</string>
     <string name="feedback_field_label">Message</string>
-    <string name="feedback_placeholder">Tell us what you think…</string>
+    <string name="feedback_placeholder">What worked well or could be better?</string>
     <string name="feedback_send">Send</string>
     <string name="feedback_sending">Sending…</string>
 
     <string name="bug_report_title">Report a bug</string>
-    <string name="bug_report_intro">Tell us what went wrong. We would love to fix it.</string>
+    <string name="bug_report_intro">What were you doing when the problem started?</string>
     <string name="bug_report_field_label">Message</string>
-    <string name="bug_report_placeholder">Describe what happened…</string>
+    <string name="bug_report_placeholder">What happened? What did you expect?</string>
 
     <!-- SPEC 15's badge grid. Every id in AchievementId has a name and a body
          here; the exhaustive `when` in AchievementCopy is what stops one being
@@ -311,16 +310,16 @@
     <string name="achievements_group_dedication">Dedication</string>
 
     <string name="achievement_first_merge_name">Two of a Kind</string>
-    <string name="achievement_first_merge_body">Merge two blocks together.</string>
+    <string name="achievement_first_merge_body">Merge two matching blocks.</string>
     <string name="achievement_sixty_four_name">Sixty-Four</string>
     <string name="achievement_sixty_four_body">Make a block worth %1$s.</string>
     <string name="achievement_first_burst_name">Row Buster</string>
-    <string name="achievement_first_burst_body">Make a 2048 and take its row with it.</string>
+    <string name="achievement_first_burst_body">Make a 2048 to clear a row.</string>
 
     <string name="achievement_chain_of_five_name">Chain of Five</string>
-    <string name="achievement_chain_of_five_body">Land a cascade %1$s steps deep.</string>
+    <string name="achievement_chain_of_five_body">Make a %1$s-step chain.</string>
     <string name="achievement_chain_of_ten_name">Chain of Ten</string>
-    <string name="achievement_chain_of_ten_body">Land a cascade %1$s steps deep.</string>
+    <string name="achievement_chain_of_ten_body">Make a %1$s-step chain.</string>
     <string name="achievement_double_burst_name">Double Trouble</string>
     <string name="achievement_double_burst_body">Burst %1$s rows in a single run.</string>
 
@@ -329,10 +328,10 @@
     <string name="achievement_five_hundred_blocks_name">Five Hundred</string>
     <string name="achievement_five_hundred_blocks_body">Place %1$s blocks in one run.</string>
     <string name="achievement_on_the_brink_name">On the Brink</string>
-    <string name="achievement_on_the_brink_body">Survive %1$s drops in a row with the board in the red.</string>
+    <string name="achievement_on_the_brink_body">Survive %1$s drops in a row with the stack in the danger zone.</string>
 
     <string name="achievement_clean_sweep_name">Clean Sweep</string>
-    <string name="achievement_clean_sweep_body">Leave the board with nothing on it.</string>
+    <string name="achievement_clean_sweep_body">Clear the board.</string>
     <string name="achievement_stone_cold_name">Stone Cold</string>
     <string name="achievement_stone_cold_body">Burst a row holding three Stones.</string>
     <string name="achievement_wild_finish_name">Wild Finish</string>
@@ -363,7 +362,7 @@
     <!-- SPEC 15's share. The formatter in :libraries:sharing owns the layout and
          the numbers; these are the only words in it. -->
     <string name="share_run">Share this run</string>
-    <string name="share_title_endless">Doublestack · Endless</string>
+    <string name="share_title_endless">Doublestack</string>
     <!-- The studio domain rather than a per-app one: nightjarlabs.llc is bought
          and live, doublestack.app was never registered, and a share image that
          sends people to a domain nobody owns is worse than no footer. The full
@@ -371,36 +370,36 @@
     <string name="share_footer">nightjarlabs.llc</string>
 
     <string name="settings_achievements">Achievements</string>
-    <string name="settings_achievements_hint">Twenty-two badges, and how far you are into each.</string>
+    <string name="settings_achievements_hint">Check your progress toward all 22 badges.</string>
     <!-- SPEC 12: the Pro sheet, the two rewarded placements, and the upsell card. -->
     <string name="paywall_title">Doublestack Pro</string>
-    <string name="paywall_subtitle">One purchase. Yours forever.</string>
-    <string name="paywall_perk_ads">No interstitial ads, ever</string>
-    <string name="paywall_perk_ads_detail">Rewarded videos stay, if you want them. Nothing interrupts a run.</string>
-    <string name="paywall_perk_continues">Your continue, without the ad</string>
-    <string name="paywall_perk_continues_detail">Everyone gets one save a run. Yours costs you nothing to take.</string>
+    <string name="paywall_subtitle">One-time purchase</string>
+    <string name="paywall_perk_ads">Play without ads</string>
+    <string name="paywall_perk_ads_detail">Removes the banner below the board and full-screen ads between runs.</string>
+    <string name="paywall_perk_continues">Skip the video</string>
+    <string name="paywall_perk_continues_detail">Continue once per run without an ad.</string>
     <string name="paywall_buy">Go Pro</string>
-    <string name="paywall_buy_priced">Go Pro · %1$s</string>
-    <string name="paywall_restore">Restore purchase</string>
-    <string name="paywall_owned">You have Pro. Thank you.</string>
+    <string name="paywall_buy_priced">Go Pro for %1$s</string>
+    <string name="paywall_restore">Restore purchases</string>
+    <string name="paywall_owned">Pro is active.</string>
     <string name="paywall_close">Close</string>
-    <string name="paywall_nothing_to_restore">Nothing to restore on this device.</string>
-    <string name="paywall_unavailable">Could not reach the store. Try again in a moment.</string>
-    <string name="paywall_failed">That did not go through. You have not been charged.</string>
+    <string name="paywall_nothing_to_restore">No Pro purchase found on this account.</string>
+    <string name="paywall_unavailable">Couldn’t reach the store. Try again later.</string>
+    <string name="paywall_failed">Couldn’t confirm your purchase. If you paid, tap Restore purchases.</string>
 
-    <string name="upsell_card_title">Tired of the ads?</string>
-    <string name="upsell_card_body">Pro removes them, unlocks every palette, and doubles your continues.</string>
+    <string name="upsell_card_title">Doublestack Pro</string>
+    <string name="upsell_card_body">Play without ads, even when you continue a run.</string>
     <string name="upsell_card_action">See Pro</string>
 
-    <string name="continue_title">Not over yet</string>
-    <string name="continue_body">Watch an ad: the top three rows clear, the level drops by one, your score stays.</string>
-    <string name="continue_body_second">One more save, and it is the last. Same terms: three rows, a level, your score kept.</string>
-    <string name="continue_watch">Watch an ad, keep this run</string>
-    <string name="continue_watch_pro">Keep this run</string>
-    <string name="continue_body_pro">Your Pro save: the top three rows clear, the level drops by one, your score stays.</string>
-    <string name="continue_decline">No thanks</string>
-    <string name="continue_pro">Or see Pro</string>
+    <string name="continue_title">Continue?</string>
+    <string name="continue_body">You keep your score. The top three rows clear and you go back one level.</string>
+    <string name="continue_body_second">You can still clear the top three rows and go back one level without losing points.</string>
+    <string name="continue_watch">Watch an ad</string>
+    <string name="continue_watch_pro">Continue</string>
+    <string name="continue_body_pro">With Pro you keep your score and skip the ad. The top three rows clear and you go back one level.</string>
+    <string name="continue_decline">See results</string>
+    <string name="continue_pro">See Pro</string>
     <string name="continue_countdown">%1$d</string>
-    <string name="continue_countdown_description">%1$d seconds left to decide</string>
-    <string name="continue_from_results">Not too late: watch an ad, keep going</string>
+    <string name="continue_countdown_description">%1$d seconds remaining</string>
+    <string name="continue_from_results">Watch an ad to resume this run</string>
 </resources>

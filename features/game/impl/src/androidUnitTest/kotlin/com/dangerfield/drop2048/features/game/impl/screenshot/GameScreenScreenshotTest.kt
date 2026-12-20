@@ -297,13 +297,8 @@ class GameScreenScreenshotTest {
     @Test
     fun tutorialSpotlight() = compose.captureScreen("tutorial-spotlight") {
         tutorialState(TutorialStep.Steer, TutorialFocus.Target, awaitsTap = false).copy(
-            board = Board.empty(COLS, ROWS).with(Cell(1, 7), NumberBlock(BlockValue.V2)),
             falling = FallingBlock(NumberBlock(BlockValue.V2), Cell(4, 0)),
             ghost = Cell(4, 7),
-            score = 0,
-            level = 1,
-            levelFraction = 0f,
-            biggestTier = 2,
         )
     }
 
@@ -366,14 +361,14 @@ private fun tutorialState(
     // The scheme a first launch is actually on, which is the whole reason these
     // two frames are interesting: the guided run's first player has no arrows.
     controlScheme = ControlScheme.Drag,
-    board = Board.empty(COLS, ROWS).with(Cell(1, 7), NumberBlock(BlockValue.V4)),
-    falling = FallingBlock(NumberBlock(BlockValue.V4), Cell(2, 2)),
+    board = Board.empty(COLS, ROWS).with(Cell(1, 7), NumberBlock(BlockValue.V2)),
+    falling = FallingBlock(NumberBlock(BlockValue.V2), Cell(2, 0)),
     ghost = Cell(2, 7),
-    score = 12,
+    score = 0,
     best = 0,
     level = 1,
     levelFraction = 0f,
-    biggestTier = 4,
+    biggestTier = 2,
     tutorial = TutorialFrame(
         step = step,
         focus = focus,

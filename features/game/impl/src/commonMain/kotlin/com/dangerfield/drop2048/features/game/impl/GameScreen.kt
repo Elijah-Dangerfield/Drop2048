@@ -997,7 +997,8 @@ private fun StackedOutOverlay(
         // costs a line of a sheet that already overflows a short phone when the
         // Pro card is up.
         if (state.continueAvailable) {
-            OverlayOption(stringResource(Res.string.continue_from_results)) {
+            val label = if (state.continueIsFree) Res.string.continue_watch_pro else Res.string.continue_from_results
+            OverlayOption(stringResource(label)) {
                 onAction(GameAction.ContinueAgain)
             }
         }

@@ -67,7 +67,7 @@ class BugReportViewModel(
     private suspend fun BugReportAction.submitBugReport() {
         val current = state
         if (current.message.isBlank()) {
-            updateState { it.copy(errorMessage = "Add a quick note before sending.") }
+            updateState { it.copy(errorMessage = "Describe the problem before sending.") }
             return
         }
         updateState { it.copy(isSubmitting = true, errorMessage = null) }
@@ -80,7 +80,7 @@ class BugReportViewModel(
         ).eitherWay {
             appCache.update { it.copy(bugsReported = it.bugsReported + 1) }
             updateState { it.copy(isSubmitting = false) }
-            showSnackBar(message = "Thanks for reporting this!", delayBy = 1.seconds)
+            showSnackBar(message = "Thanks for reporting the problem.", delayBy = 1.seconds)
             router.goBack()
         }
     }

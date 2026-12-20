@@ -115,15 +115,15 @@ private fun handleDialogAction(action: ErrorDialogAction, router: Router) {
 }
 
 private val DEFAULT_BLOCKING_ERROR = BlockingErrorRoute(
-    title = "Something went wrong",
-    subtitle = "Please try again.",
+    title = "Doublestack can’t continue",
+    subtitle = "Close the app and reopen it to keep playing.",
     errorCode = 1000,
     contextMessage = null,
 )
 
 private val DEFAULT_ERROR_DIALOG = ErrorDialogRoute(
-    title = "Oops",
-    subtitle = "Looks like something broke. Please try again.",
+    title = "Couldn’t complete that action",
+    subtitle = "Try again in a moment.",
     actionTitle = "Dismiss",
     errorCode = 1000,
     contextMessage = null,

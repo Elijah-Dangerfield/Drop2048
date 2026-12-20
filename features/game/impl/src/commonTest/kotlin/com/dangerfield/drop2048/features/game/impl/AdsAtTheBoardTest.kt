@@ -329,6 +329,9 @@ class AdsAtTheBoardTest : CoroutineTest() {
             act(GameAction.OpenPro)
 
             assertEquals(listOf(PaywallTrigger.StackedOut), paywall.offers)
+            assertTrue(state.showUpsell)
+            entitlements.isPro.value = true
+            assertFalse(state.showUpsell)
         }
     }
 
@@ -393,6 +396,26 @@ class AdsAtTheBoardTest : CoroutineTest() {
             banners = FakeBannerAds(allowed = false),
         ) {
             assertFalse(state.bannerAllowed)
+        }
+    }
+
+    @Test
+    fun `the continue offer and results follow a Pro purchase without promising an ad`() = runUnitTest {
+        playing(picture = StackedOutBoard, fallingAt = Cell(2, 0)) {
+            land()
+            waitOutResolution()
+            assertPhase(GamePhase.ContinueOffer)
+            assertFalse(state.continueIsFree)
+
+            entitlements.isPro.value = true
+
+            assertTrue(state.continueIsFree)
+            assertFalse(state.proOnContinue)
+            act(GameAction.ContinueDecline)
+            assertTrue(state.continueAvailable)
+            assertTrue(state.continueIsFree)
+            act(GameAction.ContinueAgain)
+            assertTrue(ads.requests.isEmpty())
         }
     }
 

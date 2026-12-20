@@ -69,7 +69,7 @@ class FeedbackViewModel(
     private suspend fun FeedbackAction.submitFeedback() {
         val current = state
         if (current.message.isBlank()) {
-            updateState { it.copy(errorMessage = "Add a quick note before sending.") }
+            updateState { it.copy(errorMessage = "Enter a message before sending.") }
             return
         }
         updateState { it.copy(isSubmitting = true, errorMessage = null) }
@@ -80,7 +80,7 @@ class FeedbackViewModel(
         ).eitherWay {
             appCache.update { it.copy(feedbacksGiven = it.feedbacksGiven + 1) }
             updateState { it.copy(isSubmitting = false) }
-            showSnackBar(message = "Got it. Thank you!", delayBy = 1.seconds)
+            showSnackBar(message = "Thanks for the feedback.", delayBy = 1.seconds)
             router.goBack()
         }
     }
