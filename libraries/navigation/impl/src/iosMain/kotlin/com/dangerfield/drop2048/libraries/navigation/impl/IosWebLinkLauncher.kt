@@ -1,6 +1,7 @@
 package com.dangerfield.drop2048.libraries.navigation.impl
 
 import com.dangerfield.drop2048.libraries.core.Catching
+import com.dangerfield.drop2048.libraries.core.logging.KLog
 import com.dangerfield.drop2048.libraries.navigation.WebLinkLauncher
 import me.tatarka.inject.annotations.Inject
 import platform.Foundation.NSURL
@@ -11,18 +12,26 @@ import software.amazon.lastmile.kotlin.inject.anvil.SingleIn
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class IosWebLinkLauncher @Inject constructor() : WebLinkLauncher {
+class IosWebLinkLauncher internal constructor(
+    private val openUrl: (NSURL) -> Unit,
+) : WebLinkLauncher {
+
+    @Inject
+    constructor() : this({ target ->
+        UIApplication.sharedApplication.openURL(
+            url = target,
+            options = emptyMap<Any?, Any?>(),
+            completionHandler = { opened ->
+                if (!opened) KLog.w { "iOS could not open a link to ${target.host}" }
+            },
+        )
+    })
 
     override fun open(url: String): Catching<Unit> = Catching {
-        val targetUrl = requireNotNull(NSURL.URLWithString(url)) {
-            "Invalid url: $url"
+        val target = requireNotNull(NSURL.URLWithString(url))
+        require(target.scheme?.lowercase() in setOf("http", "https") && !target.host.isNullOrBlank()) {
+            "Expected a web URL"
         }
-        val application = UIApplication.sharedApplication
-        check(application.canOpenURL(targetUrl)) { "No handler available for $url" }
-        application.openURL(
-            url = targetUrl,
-            options = emptyMap<Any?, Any?>(),
-            completionHandler = null,
-        )
+        openUrl(target)
     }
 }
