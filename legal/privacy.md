@@ -1,7 +1,7 @@
 ---
 app: Doublestack
 title: Privacy Policy
-updated: 2026-09-25
+updated: 2026-12-20
 contact: contact@nightjarlabs.llc
 ---
 
@@ -41,7 +41,7 @@ On Android you can reset or turn off that ID under Privacy → Ads in your devic
 
 In the EEA, the UK and Switzerland a consent form appears before the first ad request, and your answer controls whether ads are personalised. Google's use of this data is covered by the [Google Privacy Policy](https://policies.google.com/technologies/partner-sites).
 
-Buying Pro removes the ads between runs. Rewarded videos you choose to watch stay available and go through the same SDK.
+Pro removes the banner below the board and the ads between runs. With Pro you can continue once per run without watching a video.
 
 ### Purchases
 

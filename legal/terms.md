@@ -1,7 +1,7 @@
 ---
 app: Doublestack
 title: Terms of Service
-updated: 2026-09-21
+updated: 2026-12-20
 contact: contact@nightjarlabs.llc
 ---
 
@@ -28,7 +28,7 @@ We grant you a personal, non-exclusive, non-transferable, revocable licence to u
 
 ## Purchases and ads
 
-Doublestack Pro is a one-time purchase that removes the ads shown between runs, unlocks every palette and gives you two continues per run instead of one. It is sold and billed by the app store you bought it from, not by us. We never see your payment details. Refunds are handled entirely by that store under its own policy, so ask them, not us.
+Doublestack Pro is a one-time purchase that removes the banner below the board and the ads between runs, and lets you continue once per run without watching a video. It is sold and billed by the app store you bought it from, not by us. We never see your payment details. Refunds are handled entirely by that store under its own policy, so ask them, not us.
 
 The app shows ads and may offer optional rewarded videos. We do not control what an ad contains and are not responsible for anything an advertiser says or sells.
 
