@@ -1,19 +1,10 @@
 # Release automation
 
-This template ships to the App Store and Play Store with no human clicks after one-time setup. This doc has two short sections for the two things most people ask, then reference material for when something breaks.
+## Cutting a release
 
----
-
-## Cutting a release (for humans)
-
-> TL;DR: merge the "release" PR. That's it.
-
-1. There is always (well — whenever there are new `fix:`/`feat:`/`perf:` commits on main) an open PR titled **`chore(main): release vX.Y.Z`**, opened automatically by the release-please bot. It contains the version bump + changelog.
-2. **Merge that PR.** release-please creates the `vX.Y.Z` tag + GitHub Release.
-3. release-please.yml then dispatches [release.yml](../.github/workflows/release.yml) for that tag (it can't rely on the tag-push trigger — GitHub's default `GITHUB_TOKEN` deliberately doesn't cascade workflow triggers). release.yml:
-   - Android → Play Console production track, 10% staged rollout
-   - iOS → TestFlight external group "main" → submitted to App Store review with Apple's built-in phased release
-4. Apple review (1–3 days) and Play review (few hours) approve. Builds roll out automatically.
+1. Open the `chore: release main` pull request. Check the version, changelog and [store copy](store/en-US/).
+2. Merge the PR to submit both builds. Release Please creates the tag and GitHub release, then starts the [release workflow](../.github/workflows/release.yml).
+3. Check both submissions. Google Play offers the approved update to 100% of eligible users. The iOS build goes to the external TestFlight group `main` and to App Review for phased release.
 
 ### What if the release PR doesn't exist?
 
@@ -59,7 +50,7 @@ To pause triage, disable the schedule in the agent app where it was created.
 
 ### Post-release monitoring
 
-There's no automated rollout guard. Apple's built-in phased release (7-day gradual rollout from 1% → 100%) and Play's staged rollout (10% initial) give you a safety window. For detection, configure Sentry's native alerting (Sentry → Alerts → create a rule on *crash-free sessions* below 99% for the relevant project) and halt manually in App Store Connect / Play Console when needed.
+Google Play offers each production update to all eligible users after approval. Apple rolls out automatic updates over seven days. Monitor both platforms in Sentry because crash reports do not pause distribution automatically.
 
 ---
 
@@ -82,13 +73,12 @@ main ─── push ──► release-please (bot) maintains open "release vX.Y.
                         │ release-please.yml dispatches release.yml
                         │ (GITHUB_TOKEN doesn't cascade tag triggers)
                         ▼
-                 release.yml ── Android AAB ──► Play production (10% staged)
+                 release.yml ── Android AAB ──► Play production (100%)
                              ── iOS IPA ─────► TestFlight "main" external
                              ── App Store ──► submit + phased rollout
                              ── Sentry ─────► create release + upload mappings
 
-Post-release: Sentry's own alerting + App Store / Play's native phased
-rollouts. Halt manually if crash-free rate tanks.
+Monitor crashes in Sentry after each release.
 ```
 
 ## Workflows at a glance
@@ -239,7 +229,7 @@ and a studio domain means the next app inherits the whole pipeline. See
 | `release.yml` Android job: keystore missing | One of the `ANDROID_*` secrets is empty. |
 | `release.yml` Android job: Play upload skipped with warning | `PLAY_SERVICE_ACCOUNT_JSON` is empty or malformed. |
 | Apple rejects submission | Usually metadata or privacy-related. Fix in App Store Connect — the binary is already uploaded, resubmit from ASC, no rebuild. |
-| Crash-free rate spikes after release | Halt phased rollout manually: App Store Connect → your app → Phased Release → **Pause Rollout**. Play Console → Production → **Halt rollout**. Ship a fix via normal flow; next release supersedes. |
+| Crashes increase after release | Pause the phased release in App Store Connect. Check the affected versions in Sentry and ship a fix. Play offers the update to everyone, so some players may already have it. |
 | Tag created but release.yml didn't fire | release-please.yml failed at the dispatch step (check its run). Manual remediation: Actions → Release → Run workflow → enter the tag. If a human pushed the tag (not release-please), the push trigger would have fired it — if that's not the case, the `v*` prefix is probably wrong. |
 | AI triage PR failed CI | Check the PR — if the fix is wrong, close it. `ai-autofix` PRs don't auto-merge without green CI. |
 | `release.yml` attach-artifacts: a binary is missing from the Release | Cosmetic only. The store uploads happen in the platform jobs, which run first. A missing file means that platform's job failed and never published its artifact; fix that job. The step warns and passes rather than failing twice for one cause. |

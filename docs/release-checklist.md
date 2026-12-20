@@ -26,7 +26,7 @@ on Play and no player sees either.
 
 - `dev`: the default in `versions.properties`, local builds. Test ads.
 - `beta`: `beta.yml`, to Play internal and TestFlight internal. Test ads.
-- `store`: `release.yml`, to Play production (10% staged) and TestFlight
+- `store`: `release.yml`, to Play production (100%) and TestFlight
   external, then App Store review with phased release. **Live ads.**
 
 **Releases go through release-please.** Merge the open `chore(main): release

@@ -251,8 +251,7 @@ is happening while v1.0 is still in review, it pays off.
 - One app shipped to two stores.
 - release-please driving version bumps on merges to `main`.
 - Apple review cycle can take 1–7 days.
-- Play rollout is staged (10%) — once something ships to Play, backing
-  it out is a real operation.
+- Google Play offers each approved update to all eligible users.
 - The pain point: **Apple rejections force a re-ship for the same
   version, which means uploading a new binary under v1.0.1 after
   fixing whatever Apple flagged.** Today that's handled by
