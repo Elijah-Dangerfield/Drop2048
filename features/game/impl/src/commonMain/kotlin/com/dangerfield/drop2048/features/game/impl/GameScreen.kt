@@ -33,6 +33,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -253,7 +254,7 @@ fun GameScreen(
                             rightDescription = stringResource(Res.string.game_move_right),
                             enabled = live,
                             dropModifier = Modifier.focusTarget(DropFocusKey),
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            modifier = Modifier.align(Alignment.CenterHorizontally).focusTarget(ArrowsFocusKey),
                         )
                     }
 
@@ -395,10 +396,10 @@ private fun BoxScope.TutorialLayer(state: GameUiState, onAction: (GameAction) ->
         ?.takeIf { it.speaks }
     val arrows = state.arrowsOnScreen
 
-    FocusScrim(spotlight = frame?.spotlight(arrows)) { anchor ->
+    FocusScrim(spotlight = frame?.let { Spotlight(it.focus.spotlightKeys(arrows)) }) {
         if (frame != null) {
             CoachMark(
-                anchor = anchor,
+                anchor = Rect.Zero,
                 title = tutorialTitle(frame.step),
                 body = tutorialBody(frame.step, arrows),
                 confirmLabel = if (frame.awaitsTap) tutorialConfirm(frame.step) else null,
@@ -411,38 +412,7 @@ private fun BoxScope.TutorialLayer(state: GameUiState, onAction: (GameAction) ->
 }
 
 /**
- * The board is lit alongside the drop control, not instead of it.
- *
- * A beat that lit the control alone would dim the one thing the player has to
- * aim at while asking them to aim — every drop beat here also asks for a
- * placement. The card still hangs off the control, which is what
- * `Spotlight.anchor` is for.
- *
- * ### [arrows] is the fix for a beat that pointed at nothing
- *
- * `TutorialFocus.Drop` resolved to `DropFocusKey` unconditionally, and that key
- * is registered by [GameControlRow] alone. Under `ControlScheme.Drag` there is
- * no control row, so nothing ever reported a rectangle for it: the scrim punched
- * no hole, the card anchored on `Rect.Zero` in the top-left corner, and the one
- * beat whose whole job is to point at the drop control pointed at the corner of
- * the screen. It was reachable before drag became the default — switch the
- * scheme, replay the tutorial — and nothing failed, because the downward flick
- * still works and the run still completes.
- *
- * With no arrows there is no rectangle to light: a flick is a gesture over the
- * board, so the board is what the beat lights and what the card hangs off.
- */
-private fun TutorialFrame.spotlight(arrows: Boolean): Spotlight {
-    val keys = focus.spotlightKeys(arrows)
-    return Spotlight(keys, anchor = keys.lastOrNull())
-}
-
-/**
  * The things a [TutorialFocus] lights, given whether the arrow row is on screen.
- *
- * Ordered, and the last one is the anchor: a card hangs off the most specific
- * thing lit, which is the control when there is one and the board when the
- * control is a gesture.
  *
  * Internal so `TutorialFocusKeysTest` can ask the script what it wants and check
  * it against what the screen actually registers, for every scheme. That test is
@@ -452,7 +422,11 @@ private fun TutorialFrame.spotlight(arrows: Boolean): Spotlight {
 internal fun TutorialFocus.spotlightKeys(arrows: Boolean): Set<FocusTargetKey> = when (this) {
     TutorialFocus.None -> emptySet()
     TutorialFocus.Board -> setOf(BoardFocusKey)
-    TutorialFocus.Target -> setOf(BoardFocusKey, TargetFocusKey)
+    TutorialFocus.Target -> if (arrows) {
+        setOf(BoardFocusKey, TargetFocusKey, ArrowsFocusKey)
+    } else {
+        setOf(BoardFocusKey, TargetFocusKey)
+    }
     TutorialFocus.Drop -> if (arrows) setOf(BoardFocusKey, DropFocusKey) else setOf(BoardFocusKey)
 }
 
@@ -524,16 +498,9 @@ private fun tutorialConfirm(step: TutorialStep): String = when (step) {
  * the schemes that draw one, which is the asymmetry [spotlightKeys] is for.
  */
 internal val BoardFocusKey = FocusTargetKey("game-board")
+private val ArrowsFocusKey = FocusTargetKey("game-arrows")
 internal val DropFocusKey = FocusTargetKey("game-drop")
 
-/**
- * The outlined cell, which is a rectangle inside the board rather than a
- * control.
- *
- * Registered by [GameBoard] whenever a beat is outlining a cell. Lighting it
- * inside an already-lit board changes nothing on the scrim — what it is for is
- * the *anchor*, so the card sits above the cell instead of on top of it.
- */
 internal val TargetFocusKey = FocusTargetKey("game-target-cell")
 
 /**
