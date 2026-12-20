@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.dangerfield.drop2048.features.settings.ControlScheme
+import com.dangerfield.drop2048.features.game.impl.FilledBannerSurface
 import com.dangerfield.drop2048.features.game.impl.GameCallout
 import com.dangerfield.drop2048.features.game.impl.GamePhase
 import com.dangerfield.drop2048.features.game.impl.GameScreen
@@ -19,6 +20,7 @@ import com.dangerfield.drop2048.features.game.impl.GameUiState
 import com.dangerfield.drop2048.features.game.impl.TutorialFocus
 import com.dangerfield.drop2048.features.game.impl.TutorialFrame
 import com.dangerfield.drop2048.features.game.impl.TutorialStep
+import com.dangerfield.drop2048.libraries.ads.LocalBannerSurface
 import com.dangerfield.drop2048.libraries.cascade.Block
 import com.dangerfield.drop2048.libraries.cascade.BlockValue
 import com.dangerfield.drop2048.libraries.cascade.Board
@@ -260,20 +262,6 @@ class GameScreenScreenshotTest {
         ghostState(SpecialBlock(Special.BOMB))
     }
 
-    /**
-     * The guided run (SPEC 13), in the three shapes its scrim has.
-     *
-     * The hole is punched with `BlendMode.Clear` into an offscreen layer, which
-     * is the kind of drawing that fails by producing a plausible-looking
-     * rectangle in the wrong place, and no test that is not a picture can tell.
-     *
-     * The drop beat is captured twice, and the pair is the picture of the bug
-     * this round fixed. On the default scheme there is no ▼ to light, so the
-     * beat lights the board and the card hangs off it; with the arrow row back
-     * on, the row is lit and the card hangs off ▼. Before the fix the drag frame
-     * was a uniformly dimmed screen with the card jammed in the top-left corner,
-     * hanging off a rectangle that had never been registered.
-     */
     @Test
     fun tutorialCoachMark() = compose.captureScreen("tutorial-coach") {
         tutorialState(TutorialStep.FirstDrop, TutorialFocus.Drop, awaitsTap = false)
@@ -296,11 +284,18 @@ class GameScreenScreenshotTest {
      */
     @Test
     fun tutorialSpotlight() = compose.captureScreen("tutorial-spotlight") {
-        tutorialState(TutorialStep.Steer, TutorialFocus.Target, awaitsTap = false).copy(
-            falling = FallingBlock(NumberBlock(BlockValue.V2), Cell(4, 0)),
-            ghost = Cell(4, 7),
-        )
+        steerState()
     }
+
+    @Test
+    fun tutorialArrowsWithBanner() = compose.captureScreen("tutorial-arrows-banner", withBanner = true) {
+        steerState().copy(controlScheme = ControlScheme.Both, bannerAllowed = true)
+    }
+
+    private fun steerState() = tutorialState(TutorialStep.Steer, TutorialFocus.Target, awaitsTap = false).copy(
+        falling = FallingBlock(NumberBlock(BlockValue.V2), Cell(4, 0)),
+        ghost = Cell(4, 7),
+    )
 
     /** Drop six: the 2048 has just cleared its row (SPEC 13 step 4). */
     @Test
@@ -330,10 +325,14 @@ class GameScreenScreenshotTest {
  */
 private fun ComposeContentTestRule.captureScreen(
     name: String,
+    withBanner: Boolean = false,
     state: () -> GameUiState,
 ) {
     setContent {
-        CompositionLocalProvider(LocalInspectionMode provides true) {
+        CompositionLocalProvider(
+            LocalInspectionMode provides true,
+            LocalBannerSurface provides if (withBanner) FilledBannerSurface else LocalBannerSurface.current,
+        ) {
             PreviewContent {
                 Box(
                     modifier = Modifier

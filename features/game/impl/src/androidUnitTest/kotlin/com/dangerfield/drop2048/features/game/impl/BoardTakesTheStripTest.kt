@@ -293,7 +293,7 @@ private object FailingBannerSurface : BannerSurface {
 }
 
 /** An ad really arrived, at the height an adaptive AdMob banner asks for. */
-private object FilledBannerSurface : BannerSurface {
+internal object FilledBannerSurface : BannerSurface {
     @Composable
     override fun Banner(onFilled: (Boolean) -> Unit, modifier: Modifier) {
         LaunchedEffect(Unit) { onFilled(true) }
