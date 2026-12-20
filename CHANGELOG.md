@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.3](https://github.com/Elijah-Dangerfield/Drop2048/compare/v0.3.2...v0.3.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **android:** update DataStore for devices with 16 KB pages ([9bc7af9](https://github.com/Elijah-Dangerfield/Drop2048/commit/9bc7af9c24f0da30b9347a67f1c69187dc8cfebe))
+* **copy:** clarify Pro benefits and use Doublestack throughout the game ([3a01468](https://github.com/Elijah-Dangerfield/Drop2048/commit/3a014689c0c0e9513bd4f389862d7b68493fec28))
+* **ios:** open external links and replace the crashing haptics engine ([1cc75f7](https://github.com/Elijah-Dangerfield/Drop2048/commit/1cc75f7ae93f395e80e1ce3704f6cf67348c30ea))
+* **ios:** open privacy and store links directly ([de2b80b](https://github.com/Elijah-Dangerfield/Drop2048/commit/de2b80bee550439de6baf760ab727c60d5c982c5))
+* **ios:** play timed impacts without starting a Core Haptics engine ([51996d0](https://github.com/Elijah-Dangerfield/Drop2048/commit/51996d0bf9a0b98f0befd918c9d00383781bfc82))
+* **tutorial:** keep instructions clear of the controls and banner ([50b9ad3](https://github.com/Elijah-Dangerfield/Drop2048/commit/50b9ad333fcc5540d05bf3a0fcd992d0ab7f02ac))
+
 ## [0.3.2](https://github.com/Elijah-Dangerfield/Drop2048/compare/v0.3.1...v0.3.2) (2026-12-16)
 
 
