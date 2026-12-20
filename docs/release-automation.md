@@ -189,14 +189,12 @@ Keep the `.p12` in 1Password **and** on disk. Losing both = you can never update
 
 All three empty = Sentry release creation is skipped; the pipeline otherwise runs fine.
 
-### Play service account — one-time setup
+### One-time Play service account setup
 
-1. Google Cloud Console → new project "This template CI".
-2. APIs & Services → Library → **Google Play Android Developer API** → Enable.
-3. IAM & Admin → Service Accounts → Create → name `drop2048-ci`, role none.
-4. Click the service account → Keys → Add Key → JSON → save the downloaded file.
-5. Play Console → Users and permissions → Invite new user → paste the service-account email → grant **Release manager** on the This template app.
-6. GitHub secrets: paste the **full JSON** (not base64) into `PLAY_SERVICE_ACCOUNT_JSON`.
+1. In Google Cloud Console, select the project for Doublestack and enable the **Google Play Android Developer API**.
+2. Under **IAM & Admin > Service Accounts**, create `drop2048-ci` without a Google Cloud role.
+3. In **Play Console > Users and permissions**, invite the service account by email. For **Doublestack** only, grant **View app information (read-only)**, **Release apps to testing tracks**, **Release to production, exclude devices, and use Play App Signing** and **Manage store presence**. The last [permission](https://support.google.com/googleplay/android-developer/answer/9844686) lets the release workflow update the English descriptions.
+4. In Google Cloud Console, open the service account and choose **Keys > Add key > Create new key > JSON**. Store the full JSON in the GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` without base64 encoding.
 
 ### One-time App Store Connect setup
 
