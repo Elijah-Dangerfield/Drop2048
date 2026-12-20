@@ -44,6 +44,10 @@ if (!recordingGoldens) {
 kotlin {
     sourceSets {
 
+        iosTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
+
         androidMain.dependencies {
             api(compose.preview)
             api(compose.uiTooling)
