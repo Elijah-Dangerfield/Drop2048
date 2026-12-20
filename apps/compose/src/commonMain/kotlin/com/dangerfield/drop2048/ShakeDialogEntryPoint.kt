@@ -49,13 +49,13 @@ class ShakeDialogEntryPoint(
 
             ShakeDialog(
                 state = dialogState,
-                headline = route?.headline ?: "I felt that.",
+                headline = route?.headline ?: "Found a bug?",
                 subtext = route?.subtext,
                 onDismiss = { router.goBack() },
                 onReportBug = {
                     router.goBack()
                     router.navigate(
-                        BugReportRoute(contextMessage = "Triggered via shake")
+                        BugReportRoute(contextMessage = "Opened by shaking the device.")
                     )
                 },
                 // Debug-only: reuse the shake gesture to also open the

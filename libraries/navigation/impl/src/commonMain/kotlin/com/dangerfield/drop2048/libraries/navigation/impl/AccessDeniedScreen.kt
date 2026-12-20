@@ -42,12 +42,12 @@ internal fun AccessDeniedScreen(
 ) {
     BackHandler { doNothing() }
     val (title, message) = when (reason) {
-        "banned" -> "Account banned" to
-            "This account has been permanently banned for violating our terms."
-        "suspended" -> "Account suspended" to
-            "This account has been temporarily suspended."
+        "banned" -> "Access blocked" to
+            "Access to Doublestack has been permanently blocked for a violation of the terms of use."
+        "suspended" -> "Access suspended" to
+            "You can’t play Doublestack until the suspension ends."
         else -> "Access denied" to
-            "This account can't access the app right now."
+            "You can’t open Doublestack right now."
     }
     Screen { paddingValues ->
         Column(
@@ -73,7 +73,7 @@ internal fun AccessDeniedScreen(
             if (until != null) {
                 Spacer(modifier = Modifier.height(Dimension.D400))
                 Text(
-                    text = "Access is restored on $until.",
+                    text = "You can play again on $until.",
                     typography = AppTheme.typography.Body.B500,
                     color = AppTheme.colors.textSecondary,
                     textAlign = TextAlign.Center,

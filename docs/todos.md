@@ -212,6 +212,16 @@ true of a player who never ends a drop early and of nobody else.
 
 ## Soon
 
+### Keep feedback drafts when sending fails
+
+`FeedbackViewModel` and `BugReportViewModel` use `eitherWay` to thank the player,
+increment the submission count and close the form even if the repository fails.
+`AppTelemetry.captureUserFeedback` also returns normally when Sentry is disabled.
+
+Keep the message on screen and offer a retry if the app can’t queue the report.
+Test both forms with a failing repository and check that only a successful retry
+closes the form and increments the count.
+
 ### The monthly Baseline Profile run fails, and does not say why
 
 **The symptom.** `baseline-profile.yml` has been failing on its schedule. Run

@@ -266,7 +266,12 @@ class GameViewModel(
             GameAction.ShowStats -> sendEvent(GameEffect.OpenStats)
             is GameAction.SettingsChanged -> action.settingsChanged(action.data)
             is GameAction.ProChanged -> action.updateState {
-                it.copy(bannerAllowed = it.bannerAllowed && !action.isPro)
+                it.copy(
+                    bannerAllowed = it.bannerAllowed && !action.isPro,
+                    continueIsFree = action.isPro,
+                    proOnContinue = it.proOnContinue && !action.isPro,
+                    showUpsell = it.showUpsell && !action.isPro,
+                )
             }
             GameAction.OpenSettings -> sendEvent(GameEffect.OpenSettings)
             GameAction.ConfirmQuit -> action.leaveRun()

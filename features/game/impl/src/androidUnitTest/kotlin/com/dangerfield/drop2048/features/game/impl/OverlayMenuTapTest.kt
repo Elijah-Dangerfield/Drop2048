@@ -177,6 +177,17 @@ class OverlayMenuTapTest {
     }
 
     @Test
+    fun proResultsSkipTheAd() {
+        val actions = compose.overlay(
+            overlayState(GamePhase.StackedOut).copy(continueAvailable = true, continueIsFree = true),
+        )
+
+        compose.onNodeWithText("Continue").performClick()
+
+        assertTrue(GameAction.ContinueAgain in actions)
+    }
+
+    @Test
     fun settingsOnTheStartOverlayOpensSettings() {
         val actions = compose.overlay(GamePhase.Ready)
 
@@ -204,13 +215,15 @@ class OverlayMenuTapTest {
  * forces it: the looping animations the screen draws never let Compose go idle,
  * and a test that waits for idle would hang rather than fail.
  */
-private fun ComposeContentTestRule.overlay(phase: GamePhase): List<GameAction> {
+private fun ComposeContentTestRule.overlay(phase: GamePhase) = overlay(overlayState(phase))
+
+private fun ComposeContentTestRule.overlay(state: GameUiState): List<GameAction> {
     val actions = mutableListOf<GameAction>()
     setContent {
         CompositionLocalProvider(LocalInspectionMode provides true) {
             PreviewContent {
                 Box(modifier = Modifier.width(PhoneWidth).height(PhoneHeight)) {
-                    GameScreen(state = overlayState(phase), onAction = { actions += it })
+                    GameScreen(state = state, onAction = { actions += it })
                 }
             }
         }
