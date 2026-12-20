@@ -681,14 +681,27 @@ jobs:
 
       - name: Publish the build number the upload used
         id: ios_build
-        if: success()
+        if: steps.lane.outputs.lane == 'release'
         working-directory: apps/ios
+        env:
+          VERSION: ${{ needs.resolve-tag.outputs.version }}
         run: |
-          if [ -f build/build_number.txt ]; then
-            echo "build_number=$(cat build/build_number.txt)" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::build/build_number.txt is missing; ios-submit will have nothing to address."
-          fi
+          python3 - <<'PY'
+          import os, plistlib, re, zipfile
+
+          with zipfile.ZipFile("build/Drop2048.ipa") as ipa:
+              plist, = [p for p in ipa.namelist() if re.fullmatch(r"Payload/[^/]+[.]app/Info[.]plist", p)]
+              info = plistlib.loads(ipa.read(plist))
+          if info["CFBundleIdentifier"] != "com.dangerfield.drop2048.Drop2048":
+              raise SystemExit("Unexpected app in the signed IPA.")
+          if info["CFBundleShortVersionString"] != os.environ["VERSION"]:
+              raise SystemExit("The signed iOS version does not match the release tag.")
+          number = info["CFBundleVersion"]
+          if not re.fullmatch(r"[0-9]+", number):
+              raise SystemExit("The signed iOS build number must be numeric.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"build_number={number}", file=output)
+          PY
 
       - name: Upload ipa artifact
         if: always()

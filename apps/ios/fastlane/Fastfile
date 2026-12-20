@@ -11,9 +11,7 @@ CI_KEYCHAIN_NAME = "drop2048_build_keychain"
 XCODEPROJ = "iosApp.xcodeproj"
 SCHEME = "iosApp"
 CONFIGURATION = "Release"
-OUTPUT_DIR = "build"
-# Also names the gym archive. The beta/release workflows glob
-# apps/ios/build/*.ipa, so the name is free to change.
+OUTPUT_DIR = File.expand_path("../build", __dir__)
 OUTPUT_NAME = "Drop2048.ipa"
 # Written by :release, read by :submit. See the :submit lane for why the build
 # number cannot simply be recomputed.
@@ -59,9 +57,7 @@ platform :ios do
   #
   # `deliver` already ran with `skip_binary_upload: true`, so this needs no
   # artifact: it addresses the build by number on ASC. That number is a
-  # timestamp minted during the build, so it is written out by [release] and
-  # passed back in here rather than recomputed, which would submit a build
-  # that does not exist.
+  # timestamp. CI reads it from the signed IPA. Local runs use the file.
   desc "Production: submit an already-uploaded build for App Store review"
   lane :submit do
     submit_for_app_store_review
@@ -105,9 +101,7 @@ def submit_for_app_store_review
   build_number = File.read(number_path).strip if build_number.empty? && File.exist?(number_path)
   if build_number.empty?
     UI.user_error!(
-      "No build number to submit. :release writes #{number_path}; CI passes it " \
-      "back as SUBMIT_BUILD_NUMBER. Recomputing it here would submit a build " \
-      "that was never uploaded."
+      "Set SUBMIT_BUILD_NUMBER to the uploaded build number or run the release lane to write #{number_path}."
     )
   end
 
@@ -302,9 +296,6 @@ def build_and_upload(distribute_external:)
   changelog = distribute_external ? store_release_notes(marketing_version) : build_changelog(build_number, marketing_version)
   ipa_path = File.join(OUTPUT_DIR, OUTPUT_NAME)
 
-  # Handed to the submit job, which cannot derive it: `build_number` is
-  # `Time.now` and a second call would mint a different one and submit a build
-  # that was never uploaded.
   FileUtils.mkdir_p(OUTPUT_DIR)
   File.write(File.join(OUTPUT_DIR, BUILD_NUMBER_FILE), build_number)
 
