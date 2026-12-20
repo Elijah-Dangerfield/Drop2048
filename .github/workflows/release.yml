@@ -227,26 +227,32 @@ jobs:
           AAB=$(find apps/compose/build/outputs/bundle/release -name '*.aab' | head -n 1)
           echo "path=$AAB" >> "$GITHUB_OUTPUT"
 
-      - name: Detect first-release vs subsequent (Play Console)
+      - name: Prepare Google Play release notes
+        env:
+          VERSION: ${{ needs.resolve-tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          notes="docs/store/en-US/$VERSION-android.txt"
+          target=apps/compose/build/play-release-notes
+          mkdir -p "$target"
+          if [ -f "$notes" ]; then
+            jq -ejRs 'rtrimstr("\n") | select(test("\\S") and length <= 500)' "$notes" > "$target/whatsnew-en-US"
+          else
+            echo "::warning::Missing $notes. Using the version number for release notes."
+            echo "Version $VERSION" > "$target/whatsnew-en-US"
+          fi
+
+      - name: Prepare Google Play edit
         id: play_track
         if: ${{ !inputs.skip_play_store && env.PLAY_SERVICE_ACCOUNT_JSON != '' }}
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PACKAGE_NAME: ${{ steps.app_id.outputs.value }}
         run: |
-          # Ask Play whether there's already a production release. On HTTP 404,
-          # or if the production track is empty, this is a first release — route
-          # to the `internal` track (Play won't accept an automated production
-          # upload without a manually-promoted draft first).
-          set -e
-          SA_JSON="$(mktemp)"
-          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$SA_JSON"
-          # Exported so the inline python can read it via os.environ['SA_JSON']
-          # (same KeyError trap as the iOS job's KEY_PATH).
-          export SA_JSON
+          set -euo pipefail
           TOKEN=$(python3 - <<'PY'
-          import base64, json, os, time, urllib.request, urllib.parse, hmac, hashlib
-          sa=json.load(open(os.environ['SA_JSON']))
+          import base64, json, os, time, urllib.request, urllib.parse
+          sa=json.loads(os.environ['PLAY_SERVICE_ACCOUNT_JSON'])
           header=base64.urlsafe_b64encode(json.dumps({"alg":"RS256","typ":"JWT"}).encode()).rstrip(b'=')
           now=int(time.time())
           claim={"iss":sa['client_email'],"scope":"https://www.googleapis.com/auth/androidpublisher","aud":"https://oauth2.googleapis.com/token","iat":now,"exp":now+3600}
@@ -262,49 +268,31 @@ jobs:
           print(json.loads(resp.read())['access_token'])
           PY
           )
-          PKG=$(printf '%s' "$PACKAGE_NAME" | python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.stdin.read().strip(),safe=""))')
-          EDIT_JSON=$(curl -fsS -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Length: 0" "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PKG/edits" || true)
-          EDIT_ID=$(echo "$EDIT_JSON" | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d.get("id",""))' 2>/dev/null || true)
-          if [ -z "$EDIT_ID" ]; then
-            echo "Could not create edit (new app or missing permission) — treating as first release"
-            {
-              echo "track=internal"
-              echo "status=completed"
-              echo "is_first_release=true"
-            } >> "$GITHUB_OUTPUT"
-            rm -f "$SA_JSON"
+          edits="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE_NAME/edits"
+          auth="Authorization: Bearer $TOKEN"
+          edit=$(curl -fsS -H "$auth" -X POST -H "Content-Length: 0" "$edits" | jq -er '.id | select(type == "string" and length > 0)')
+          echo "edit_id=$edit" >> "$GITHUB_OUTPUT"
+          track=$(mktemp)
+          trap 'rm -f "$track"' EXIT
+          status=$(curl -sS -H "$auth" -o "$track" -w "%{http_code}" "$edits/$edit/tracks/production")
+          if [ "$status" = 404 ] || { [ "$status" = 200 ] && jq -e '(.releases // []) | length == 0' "$track"; }; then
+            echo "track=internal" >> "$GITHUB_OUTPUT"
+            echo "status=completed" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          TRACK_JSON=$(curl -fsS -H "Authorization: Bearer $TOKEN" "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PKG/edits/$EDIT_ID/tracks/production" || echo '{}')
-          HAS_RELEASE=$(echo "$TRACK_JSON" | python3 -c 'import json,sys;d=json.load(sys.stdin);print("yes" if d.get("releases") else "no")' 2>/dev/null || echo "no")
-          curl -fsS -X DELETE -H "Authorization: Bearer $TOKEN" "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PKG/edits/$EDIT_ID" || true
-          rm -f "$SA_JSON"
-          if [ "$HAS_RELEASE" = "yes" ]; then
-            echo "Existing production track found — using production (staged 10%)"
-            {
-              echo "track=production"
-              echo "status=inProgress"
-              echo "is_first_release=false"
-            } >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::No production release found on Play — first release. Routing to internal track. Manually promote in Play Console before the next release."
-            {
-              echo "track=internal"
-              echo "status=completed"
-              echo "is_first_release=true"
-            } >> "$GITHUB_OUTPUT"
+          if [ "$status" != 200 ] || ! jq -e '.releases | type == "array" and length > 0' "$track"; then
+            echo "::error::Cannot read the production track (HTTP $status)."
+            exit 1
           fi
 
-      - name: Render release notes for Play
-        run: |
-          mkdir -p apps/compose/build/play-release-notes/en-US
-          {
-            echo "v${{ needs.resolve-tag.outputs.version }}"
-            echo ""
-            gh release view "${{ needs.resolve-tag.outputs.tag }}" --json body -q .body 2>/dev/null || echo "See CHANGELOG.md for details."
-          } | head -c 500 > apps/compose/build/play-release-notes/en-US/default.txt
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          listing=$(jq -en --rawfile full docs/store/en-US/description.txt --rawfile short docs/store/en-US/short-description.txt '
+            {fullDescription: ($full | rtrimstr("\n")), shortDescription: ($short | rtrimstr("\n"))}
+            | select(.fullDescription | test("\\S") and length <= 4000)
+            | select(.shortDescription | test("\\S") and length <= 80)')
+          curl -fsS -X PATCH -H "$auth" -H "Content-Type: application/json" -d "$listing" "$edits/$edit/listings/en-US" |
+            jq -e --argjson expected "$listing" '.fullDescription == $expected.fullDescription and .shortDescription == $expected.shortDescription'
+          echo "track=production" >> "$GITHUB_OUTPUT"
+          echo "status=inProgress" >> "$GITHUB_OUTPUT"
 
       - name: Resolve R8 mapping (upload only if minify produced one)
         # Release builds ship with minify off (see ApplicationConventionPlugin),
@@ -334,13 +322,13 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ steps.app_id.outputs.value }}
+          existingEditId: ${{ steps.play_track.outputs.edit_id }}
           releaseFiles: ${{ steps.aab.outputs.path }}
           track: ${{ steps.play_track.outputs.track || 'internal' }}
           status: ${{ steps.play_track.outputs.status || 'completed' }}
           userFraction: ${{ steps.play_track.outputs.track == 'production' && '0.10' || '' }}
           whatsNewDirectory: apps/compose/build/play-release-notes
           mappingFile: ${{ steps.mapping.outputs.path }}
-          # debugSymbols omitted — no native (.so) libraries are shipped.
 
       - name: Warn on missing Play credentials
         if: ${{ !inputs.skip_play_store && env.PLAY_SERVICE_ACCOUNT_JSON == '' }}
@@ -666,22 +654,6 @@ jobs:
             echo "lane=release" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Fetch release notes for TestFlight changelog
-        id: notes
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          BODY=$(gh release view "${{ needs.resolve-tag.outputs.tag }}" --json body -q .body 2>/dev/null || true)
-          if [ -z "$BODY" ]; then
-            BODY="v${{ needs.resolve-tag.outputs.version }}"
-          fi
-          {
-            echo "notes<<EOF"
-            printf "%s\n" "$BODY" | head -c 3000
-            echo
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
       # Must be exported BEFORE the pre-build link so both Gradle invocations
       # (pre-build + xcodebuild's embedAndSign) bake identical metadata — a
       # mismatch re-links the framework from scratch. The Fastfile fills this
@@ -707,7 +679,7 @@ jobs:
         env:
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
           GITHUB_REF_NAME: ${{ needs.resolve-tag.outputs.tag }}
-          TESTFLIGHT_CHANGELOG: ${{ steps.notes.outputs.notes }}
+          TESTFLIGHT_CHANGELOG: "Version ${{ needs.resolve-tag.outputs.version }}"
           # Empty on the beta lane, which never reaches `deliver`. The Fastfile
           # treats anything but "true" as false, so a missing value cannot ask
           # Apple for a phased release that does not exist.
@@ -762,26 +734,9 @@ jobs:
           bundler-cache: true
           working-directory: apps/ios
 
-      - name: Fetch release notes for the submission
-        id: notes
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          BODY=$(gh release view "${{ needs.resolve-tag.outputs.tag }}" --json body -q .body 2>/dev/null || true)
-          if [ -z "$BODY" ]; then
-            BODY="v${{ needs.resolve-tag.outputs.version }}"
-          fi
-          {
-            echo "notes<<EOF"
-            printf "%s\n" "$BODY" | head -c 3000
-            echo
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Submit for App Store review
         working-directory: apps/ios
         env:
-          TESTFLIGHT_CHANGELOG: ${{ steps.notes.outputs.notes }}
           PHASED_RELEASE: ${{ needs.ios.outputs.phased_release }}
           # The build the previous job uploaded. The Fastfile refuses to guess:
           # recomputing the timestamp would submit a build that does not exist.
@@ -842,6 +797,7 @@ jobs:
         # metadata, which is also what we want: release-please owns the body.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.resolve-tag.outputs.tag }}
         run: |
           set -euo pipefail

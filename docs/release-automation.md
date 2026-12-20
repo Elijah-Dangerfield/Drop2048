@@ -200,12 +200,12 @@ All three empty = Sentry release creation is skipped; the pipeline otherwise run
 
 ### One-time App Store Connect setup
 
-The pipeline ships only the binary + release notes (`skip_metadata: true`, `skip_screenshots: true`). The listing must be complete in App Store Connect before submission, or Apple rejects:
+The pipeline uploads the binary and the [English description and release notes](store/listing.md). Complete the rest of the listing in App Store Connect before submission.
 
 - [ ] App info: name, subtitle, category, privacy policy URL
 - [ ] Pricing + availability
 - [ ] Screenshots (≥ 6.5" iPhone set)
-- [ ] Description, keywords, support URL
+- [ ] Keywords and support URL
 - [ ] Age rating + App Privacy declaration
 - [ ] Review info (contact, demo account if relevant)
 - [ ] External TestFlight group named **main** with invited testers — the pipeline uploads to this group by name

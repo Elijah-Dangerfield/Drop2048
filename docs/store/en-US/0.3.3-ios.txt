@@ -1,0 +1,1 @@
+We fixed a crash that could happen during vibration effects and a problem opening the privacy policy from Settings. The tutorial now gives clearer instructions for each drop.
