@@ -13,6 +13,12 @@ room {
 
 kotlin {
     sourceSets {
+        androidMain.dependencies {
+            api(libs.androidx.datastoreAndroid.core)
+            api(libs.androidx.datastoreAndroid.core.okio)
+            api(libs.androidx.datastoreAndroid.preferences)
+        }
+
         commonMain.dependencies {
             api(libs.androidx.room.runtime)
             api(libs.androidx.sqlite.bundled)
