@@ -1,0 +1,1 @@
+We updated the game for phones that use 16 KB memory pages. The tutorial now gives clearer instructions for each drop.

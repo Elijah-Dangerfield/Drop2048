@@ -111,16 +111,7 @@ def submit_for_app_store_review
     )
   end
 
-  changelog = build_changelog(build_number, marketing_version)
-
-  # App Store review requires a non-empty "What's New" on every submission
-  # past the first. `skip_metadata: true` skips the entire metadata upload
-  # path, so whatsNew stays blank on ASC and `submit_for_review` errors
-  # with: "You must provide a value for the attribute 'whatsNew'". Build
-  # a minimal metadata folder containing only release_notes.txt for each
-  # ASC locale — deliver uploads what's in the folder and leaves all other
-  # fields untouched. Cleaned up in the ensure block below.
-  metadata_path = build_release_notes_metadata(changelog)
+  metadata_path = build_store_metadata(marketing_version)
 
   deliver(
     api_key: api_key,
@@ -308,7 +299,7 @@ def build_and_upload(distribute_external:)
     },
   )
 
-  changelog = build_changelog(build_number, marketing_version)
+  changelog = distribute_external ? store_release_notes(marketing_version) : build_changelog(build_number, marketing_version)
   ipa_path = File.join(OUTPUT_DIR, OUTPUT_NAME)
 
   # Handed to the submit job, which cannot derive it: `build_number` is
@@ -358,14 +349,30 @@ ensure
   end
 end
 
-# Returns a path to a temp directory containing a minimal deliver metadata
-# tree — only release_notes.txt populated — so submit_for_review has a
-# whatsNew value while leaving every other ASC field alone.
-def build_release_notes_metadata(changelog)
-  dir = File.join(Dir.tmpdir, "deliver-metadata-#{SecureRandom.hex(4)}")
+STORE_COPY = File.expand_path("../../../docs/store/en-US", __dir__)
+
+def store_text(filename)
+  text = File.read(File.join(STORE_COPY, filename), encoding: "UTF-8").strip
+  UI.user_error!("Expected 1 to 4000 characters in #{filename}") unless text.length.between?(1, 4000)
+  text
+end
+
+def store_release_notes(version)
+  filename = "#{version}-ios.txt"
+  return store_text(filename) if File.file?(File.join(STORE_COPY, filename))
+
+  UI.important("No #{filename} found. Using the version number for release notes.")
+  "Version #{version}"
+end
+
+def build_store_metadata(version)
+  description = store_text("description.txt")
+  notes = store_release_notes(version)
+  dir = Dir.mktmpdir("deliver-metadata-")
   locale_dir = File.join(dir, "en-US")
   FileUtils.mkdir_p(locale_dir)
-  File.write(File.join(locale_dir, "release_notes.txt"), changelog.to_s)
+  File.write(File.join(locale_dir, "description.txt"), description)
+  File.write(File.join(locale_dir, "release_notes.txt"), notes)
   dir
 end
 
