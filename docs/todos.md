@@ -212,6 +212,13 @@ true of a player who never ends a drop early and of nobody else.
 
 ## Soon
 
+### Update the iOS privacy checklist before the next store declaration
+
+`docs/store/data-safety.md` sections 1 and 2.2 still say iOS ships without an ad SDK.
+`AdNetwork.swift` now requests tracking permission and loads Google ads. Check the
+current SDK configuration against the store disclosures and update the affected
+rows before anyone uses this guide to fill out the forms again.
+
 ### Keep feedback drafts when sending fails
 
 `FeedbackViewModel` and `BugReportViewModel` use `eitherWay` to thank the player,
