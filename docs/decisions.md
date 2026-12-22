@@ -6,6 +6,36 @@ the decision, alternatives considered, and *why*. Newest first.
 
 ---
 
+## 2026-12-21 · D31. The board moves on one clock
+
+**Decision:** a drop's whole resolution is worked out before it plays. `Pace.schedule` in
+`:libraries:cascade` turns the engine's transcript into times, `BoardMotion` turns those into where
+every block is at any millisecond, and one frame clock draws it. Before this, each step held for a
+fixed time and each block ran its own animation when its state changed.
+
+**Why:** blocks stepped a row and stopped, a merging block vanished, and blocks above a merge
+disappeared and came back lower. Separate animations started by state changes can't be made to meet.
+A single function of time can, and it can be tested without a screen.
+
+**What players notice:** a falling block glides. A merging block slides into its partner. Merges that
+happen together play together. The 2048 gets a second and a quarter before its row clears. An
+ordinary drop takes 120 ms to settle, up from 60. A single merge takes about 410 ms, up from 270.
+Rules, scoring and the fall speed are the same. This replaces the per-step holds in
+"The cascade is paced per step kind".
+
+**Reduce motion** plays the same schedule at 0.4 of the time and leaves out the effects.
+
+**The balance tool reads the same schedule**, so its run lengths follow any change to the pacing.
+
+### The store preview is a recording of the game
+
+Apple only accepts footage of the app itself, so the scenes run through the real view model, engine
+and renderer with scripted inputs. `ReelRoute` hands them stores that keep nothing, and the build
+players get doesn't register it. `ReelSceneTest` checks each scene against its storyboard times, so a
+change to the pacing that would spoil the video fails there.
+
+---
+
 ## 2026-09-20 · D29 — Five settings removed, and the behaviour each one guarded is fixed in place
 
 **Owner ruling.** Five rows leave the settings screen. Four of them were real
