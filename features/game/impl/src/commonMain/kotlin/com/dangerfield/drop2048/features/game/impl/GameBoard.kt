@@ -56,6 +56,7 @@ import com.dangerfield.drop2048.libraries.ui.system.color.BlockSpecial
 import com.dangerfield.drop2048.libraries.ui.system.color.GameColors
 import com.dangerfield.drop2048.libraries.ui.system.focusTarget
 import com.dangerfield.drop2048.system.AppTheme
+import com.dangerfield.drop2048.system.thenIf
 import com.dangerfield.drop2048.system.thenIfNotNull
 import kotlin.math.abs
 import kotlin.math.round
@@ -177,7 +178,7 @@ fun GameBoard(
                             stage.performances.forEach { drawLight(it, at, paint) }
                         }
 
-                        Blocks(performance = performance, scale = scale, pitchPx = pitchPx, calm = stage.calm)
+                        Blocks(performance, paint, scale, pitchPx, calm = stage.calm)
 
                         // Under the ghost and over the blocks. It is the quiet half
                         // of the pair — the ghost is what moves with the finger, and
@@ -305,7 +306,13 @@ private val GameCallout?.emphasis: Float
  * screen reader before they exist.
  */
 @Composable
-private fun Blocks(performance: Performance, scale: BoardScale, pitchPx: Float, calm: Boolean) {
+private fun Blocks(
+    performance: Performance,
+    paint: EffectPaint,
+    scale: BoardScale,
+    pitchPx: Float,
+    calm: Boolean,
+) {
     val present by remember(performance) {
         derivedStateOf {
             performance.motion.tiles.filter {
@@ -315,7 +322,7 @@ private fun Blocks(performance: Performance, scale: BoardScale, pitchPx: Float, 
     }
     present.forEach { track ->
         key(track.id) {
-            BoardBlock(track = track, performance = performance, scale = scale, pitchPx = pitchPx, calm = calm)
+            BoardBlock(track, performance, paint, scale, pitchPx, calm)
         }
     }
     if (!calm && performance.motion.effects.any { it is BoardEffect.Dim }) {
@@ -498,6 +505,7 @@ private val Direction.mark: String
 private fun BoardBlock(
     track: TileTrack,
     performance: Performance,
+    paint: EffectPaint,
     scale: BoardScale,
     pitchPx: Float,
     calm: Boolean,
@@ -509,6 +517,12 @@ private fun BoardBlock(
             .graphicsLayer {
                 track.poseAt(if (track.isAnimated) performance.time else 0f, pose, calm)
                 place(pose, pitchPx, scale)
+            }
+            .thenIf(!calm && track.layer == TileLayer.Spotlight) {
+                drawBehind {
+                    track.poseAt(performance.time, pose)
+                    drawHalo(paint.glow(paint.of(track.block).face), pitchPx, pose.glow)
+                }
             },
     ) {
         Face(block = track.block, scale = scale)

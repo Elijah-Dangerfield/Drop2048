@@ -131,6 +131,11 @@ internal fun DrawScope.drawLight(performance: Performance, at: BoardGeometry, pa
     }
 }
 
+/** Light around a block that is about to become the biggest one, or just has. */
+internal fun DrawScope.drawHalo(brush: Brush, pitch: Float, heat: Float) {
+    drawGlow(brush, center, radius = pitch * (1f + 0.5f * heat), alpha = 0.5f * heat)
+}
+
 internal fun DrawScope.drawStreak(streak: Streak, at: BoardGeometry, paint: EffectPaint) {
     val u = streak.progress
     if (u !in 0f..1f) return

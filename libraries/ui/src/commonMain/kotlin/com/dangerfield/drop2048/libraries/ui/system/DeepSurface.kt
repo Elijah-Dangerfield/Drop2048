@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -66,6 +67,8 @@ import com.dangerfield.drop2048.system.Radius
  * @param pressedDepth how tall it is while held. The face moves down by the
  *   difference, which is how the handoff writes every pressed state
  *   (`translateY(3px)` against a shadow going from 5px to 2px).
+ * @param pressedTint laid over the face as it goes down, so a press is still
+ *   visible beside the thumb that is covering it.
  */
 @Composable
 fun DeepSurface(
@@ -77,6 +80,7 @@ fun DeepSurface(
     shape: Radius = Radii.Round,
     depth: Dp = DefaultDepth,
     pressedDepth: Dp = depth * DefaultPressedFraction,
+    pressedTint: Color = Color.Transparent,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     onClick: () -> Unit = {},
     content: @Composable () -> Unit,
@@ -104,7 +108,14 @@ fun DeepSurface(
             modifier = Modifier
                 .padding(bottom = depth)
                 .offset { IntOffset(x = 0, y = drop.value.roundToPx()) }
-                .chunkyFace(color, shape.shape, highlight),
+                .chunkyFace(color, shape.shape, highlight)
+                .drawBehind {
+                    val pressed = drop.value / (depth - pressedDepth)
+                    if (pressedTint.alpha > 0f && pressed > 0f) {
+                        val outline = shape.shape.createOutline(size, layoutDirection, this)
+                        drawOutline(outline, pressedTint.copy(alpha = pressedTint.alpha * pressed.coerceAtMost(1f)))
+                    }
+                },
         ) { content() }
     }
 }

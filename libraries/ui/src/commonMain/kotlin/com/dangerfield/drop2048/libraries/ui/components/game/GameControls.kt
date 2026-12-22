@@ -166,6 +166,7 @@ fun RowScope.ControlButton(
         shape = Radius(CornerSize(ControlRadius)),
         depth = ControlDepth,
         pressedDepth = ControlPressedDepth,
+        pressedTint = PressedTint,
         enabled = enabled,
         interactionSource = LocalControlInteractions.current[direction] ?: remember { MutableInteractionSource() },
         onClick = onClick,
@@ -238,6 +239,7 @@ private val ControlGap: Dp = 10.dp
 private val ControlHeight: Dp = 60.dp
 private val ControlRadius: Dp = 20.dp
 private val ControlDepth: Dp = 5.dp
+private val PressedTint = GameColors.AccentViolet.copy(alpha = 0.28f)
 private val ControlPressedDepth: Dp = 2.dp
 /**
  * The arrow size, in dp because the arrows are drawn shapes rather than text.

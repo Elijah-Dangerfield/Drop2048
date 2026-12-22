@@ -247,7 +247,7 @@ internal fun countUpMillis(delta: Int): Int =
 private const val MinCountUpMillis = 320
 
 /** A row burst pays a few thousand, and lands near the ceiling. */
-private const val MaxCountUpMillis = 1400
+private const val MaxCountUpMillis = 900
 
 private const val MillisPerPoint = 0.35f
 
