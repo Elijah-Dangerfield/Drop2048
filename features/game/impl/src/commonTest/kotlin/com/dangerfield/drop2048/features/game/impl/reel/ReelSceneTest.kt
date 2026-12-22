@@ -1,5 +1,6 @@
 package com.dangerfield.drop2048.features.game.impl.reel
 
+import com.dangerfield.drop2048.features.debug.NoDebugController
 import com.dangerfield.drop2048.features.game.hasReel
 import com.dangerfield.drop2048.features.game.impl.FakeAppLifecycle
 import com.dangerfield.drop2048.features.game.impl.GameEffect
@@ -93,6 +94,7 @@ class ReelSceneTest : CoroutineTest() {
         val game = ReelGames(
             clock = Clock.System,
             appLifecycle = FakeAppLifecycle(),
+            debug = NoDebugController,
             continuesPerRun = RewardedContinuesPerRun(
                 object : AppConfigMap() {
                     override val map: Map<String, *> = emptyMap<String, Any>()
