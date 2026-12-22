@@ -1,7 +1,5 @@
 package com.dangerfield.drop2048.libraries.ui.components.game
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -9,8 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -22,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -31,7 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.dangerfield.drop2048.libraries.ui.system.LocalLargeNumbers
-import com.dangerfield.drop2048.libraries.ui.system.Motion
 import com.dangerfield.drop2048.libraries.ui.system.chunkyFace
 import com.dangerfield.drop2048.libraries.ui.system.color.BlockMark
 import com.dangerfield.drop2048.libraries.ui.system.color.BlockSpecial
@@ -58,10 +52,6 @@ import com.dangerfield.drop2048.system.typography.DigitFontFamily
  * in a table. Every other dimension comes from [BoardScale], for the reason set
  * out there.
  *
- * @param pop the spawn/merge pop, as `State` so it is read in the draw phase.
- *   Reading it during composition would recompose the whole board on every frame
- *   of every landing, and is what the `AnimatedStateReadInComposition` detekt
- *   rule fails the build over. Drive it with [rememberTilePop].
  * @param lifted draws the falling tile's soft drop shadow. The only soft shadow
  *   on the board, and the only thing that says which tile the player is steering.
  * @param contentDescription what a screen reader says. Passed in rather than
@@ -74,7 +64,6 @@ fun Tile(
     modifier: Modifier = Modifier,
     style: BlockStyle = AppTheme.blocks[value],
     scale: BoardScale = LocalBoardScale.current,
-    pop: State<Float>? = null,
     lifted: Boolean = false,
     contentDescription: String? = null,
 ) {
@@ -87,12 +76,6 @@ fun Tile(
             .size(scale.cell)
             .thenIfNotNull(contentDescription) { label ->
                 semantics { this.contentDescription = label }
-            }
-            .thenIfNotNull(pop) { popping ->
-                graphicsLayer {
-                    scaleX = popping.value
-                    scaleY = popping.value
-                }
             }
             .thenIf(lifted) { drawBehind { drawLift() } }
             .background(style.edge, shape)
@@ -138,7 +121,6 @@ fun SpecialTile(
     modifier: Modifier = Modifier,
     style: BlockStyle = AppTheme.blocks[special],
     scale: BoardScale = LocalBoardScale.current,
-    pop: State<Float>? = null,
     lifted: Boolean = false,
     contentDescription: String? = null,
 ) {
@@ -150,12 +132,6 @@ fun SpecialTile(
             .size(scale.cell)
             .thenIfNotNull(contentDescription) { label ->
                 semantics { this.contentDescription = label }
-            }
-            .thenIfNotNull(pop) { popping ->
-                graphicsLayer {
-                    scaleX = popping.value
-                    scaleY = popping.value
-                }
             }
             .thenIf(lifted) { drawBehind { drawLift() } }
             .background(style.edge, shape)
@@ -198,48 +174,6 @@ private fun DrawScope.drawMark(mark: BlockMark, ink: Color) {
         }
 
         BlockMark.None -> Unit
-    }
-}
-
-/**
- * The spawn/merge pop: `0.55 → 1.14 at 60% → 1.0`, over 300ms.
- *
- * Every landing, every merge result and every gravity-settled tile plays it, so
- * it is the most-seen animation in the game by a wide margin.
- *
- * An `Animatable` rather than the two alternating keyframe names the prototype
- * uses. The prototype's problem is a CSS one: an animation will not re-run on an
- * element whose class did not change, so it flips between two identically defined
- * `popA` / `popB` rules to force it. Compose has no such limitation, so [replay]
- * is the whole mechanism and there is exactly one token for the timing. Do not
- * port the second keyframe.
- */
-@Composable
-fun rememberTilePop(): TilePop {
-    val animatable = remember { Animatable(1f) }
-    return remember(animatable) { TilePop(animatable) }
-}
-
-/** The handle [rememberTilePop] returns: a value to draw with, and one verb. */
-class TilePop internal constructor(private val animatable: Animatable<Float, *>) {
-
-    /** Hand this to [Tile]'s `pop`. Never unwrap it with `by` in composition. */
-    val value: State<Float> = animatable.asState()
-
-    /**
-     * Play the pop from the start, interrupting one already running.
-     *
-     * Interrupting is correct rather than merely tolerated. A tile that merges
-     * twice in one cascade should pop twice, and a pop that refused to restart
-     * because it was mid-flight would silently swallow the second merge's only
-     * feedback.
-     */
-    suspend fun replay(durationMillis: Int = Motion.PopMillis) {
-        animatable.snapTo(Motion.PopFrom)
-        animatable.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = durationMillis, easing = Motion.PopEasing),
-        )
     }
 }
 

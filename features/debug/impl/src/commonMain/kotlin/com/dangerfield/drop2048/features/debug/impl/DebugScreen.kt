@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dangerfield.drop2048.features.debug.DiagnosticsSettings
 import com.dangerfield.drop2048.features.debug.PresetBoard
+import com.dangerfield.drop2048.features.game.hasReel
 import com.dangerfield.drop2048.libraries.ads.AdPlacement
 import com.dangerfield.drop2048.libraries.ads.AdShowResult
 import com.dangerfield.drop2048.libraries.cascade.autoplay.Policy
@@ -464,6 +465,12 @@ private fun AdsSection(ads: AdToolsState, onAction: (DebugAction) -> Unit) {
                 supportingText = DebugCopy.ConfigOverridesHint,
                 onClick = { onAction(DebugAction.OpenConfigOverrides) },
             ),
+        ) + listOfNotNull(
+            ListSectionItem(
+                headlineText = DebugCopy.Reel,
+                supportingText = DebugCopy.ReelHint,
+                onClick = { onAction(DebugAction.OpenReel) },
+            ).takeIf { hasReel() },
         ),
     )
 }

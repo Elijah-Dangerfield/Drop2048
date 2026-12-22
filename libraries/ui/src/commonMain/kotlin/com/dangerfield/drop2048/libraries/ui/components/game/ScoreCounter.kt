@@ -1,6 +1,7 @@
 package com.dangerfield.drop2048.libraries.ui.components.game
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,23 +9,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.TextStyle
 import com.dangerfield.drop2048.libraries.ui.PreviewContent
 import com.dangerfield.drop2048.libraries.ui.components.text.toStyle
 import com.dangerfield.drop2048.libraries.ui.system.LocalReduceMotion
+import com.dangerfield.drop2048.libraries.ui.system.Motion
 import com.dangerfield.drop2048.libraries.ui.system.color.ColorResource
+import com.dangerfield.drop2048.libraries.ui.system.color.GameColors
+import com.dangerfield.drop2048.system.thenIf
 import com.dangerfield.drop2048.system.AppTheme
 import com.dangerfield.drop2048.system.Dimension
 import com.dangerfield.drop2048.system.typography.TypographyResource
 import com.dangerfield.drop2048.system.typography.digits
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
  * The running score, counting up to each new value rather than snapping.
@@ -111,17 +122,31 @@ fun ScoreCounter(
      * than an oversight — see `OWNER-TODO`.
      */
     grouped: Boolean = false,
+    /** Swell and warm towards yellow as points land, more for a bigger payout. */
+    punches: Boolean = false,
 ) {
     val still = LocalReduceMotion.current || LocalInspectionMode.current
     var displayed by remember { mutableIntStateOf(if (still) score else countFrom) }
 
+    var punch by remember { mutableFloatStateOf(0f) }
+
     LaunchedEffect(score, still) {
         val start = displayed
+        punch = 0f
         if (still) {
             displayed = score
             return@LaunchedEffect
         }
         if (start == score) return@LaunchedEffect
+        if (punches && score > start) {
+            launch {
+                val force = ((score - start) / FullPunchPoints).coerceIn(SmallestPunch, 1f)
+                Animatable(0f).animateTo(1f, tween(Motion.ScorePunchMillis, easing = LinearEasing)) {
+                    punch = force * sin(PI.toFloat() * value)
+                }
+                punch = 0f
+            }
+        }
         val progress = Animatable(0f)
         progress.animateTo(1f, tween(durationMillis = countUpMillis(score - start))) {
             displayed = (start + (score - start) * value).roundToInt()
@@ -135,10 +160,21 @@ fun ScoreCounter(
             grouped -> groupThousands(displayed)
             else -> displayed.toString()
         },
-        style = style,
-        modifier = modifier,
+        style = if (punch > 0f) style.copy(color = lerp(style.color, GameColors.AccentYellow, PunchTint * punch)) else style,
+        modifier = modifier.thenIf(punches) {
+            graphicsLayer {
+                scaleX = 1f + PunchScale * punch
+                scaleY = 1f + PunchScale * punch
+                transformOrigin = TransformOrigin(0f, 0.5f)
+            }
+        },
     )
 }
+
+private const val PunchScale = 0.10f
+private const val PunchTint = 0.55f
+private const val FullPunchPoints = 1_500f
+private const val SmallestPunch = 0.25f
 
 /**
  * `130450` as `130,450`.

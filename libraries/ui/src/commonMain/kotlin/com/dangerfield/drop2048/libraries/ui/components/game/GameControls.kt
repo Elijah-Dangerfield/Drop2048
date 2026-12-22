@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -128,6 +131,14 @@ private fun Triangle(direction: ControlDirection, color: Color) {
     }
 }
 
+/**
+ * Where each arrow reports its presses. Empty in the game. The store preview's
+ * recorder fills it in, because its inputs are scripted and the arrow has to be
+ * seen going down.
+ */
+val LocalControlInteractions =
+    staticCompositionLocalOf<Map<ControlDirection, MutableInteractionSource>> { emptyMap() }
+
 /** Whether a control is one of the two steering verbs or the drop between them. */
 enum class ControlKind { Primary, Quiet }
 
@@ -156,6 +167,7 @@ fun RowScope.ControlButton(
         depth = ControlDepth,
         pressedDepth = ControlPressedDepth,
         enabled = enabled,
+        interactionSource = LocalControlInteractions.current[direction] ?: remember { MutableInteractionSource() },
         onClick = onClick,
         modifier = modifier
             .weight(1f)

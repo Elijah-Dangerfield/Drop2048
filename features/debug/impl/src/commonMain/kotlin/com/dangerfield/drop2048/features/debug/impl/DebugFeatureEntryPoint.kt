@@ -9,6 +9,7 @@ import com.dangerfield.drop2048.features.debug.ConfigOverridesRoute
 import com.dangerfield.drop2048.features.debug.DebugRoute
 import com.dangerfield.drop2048.features.debug.QaToolsRoute
 import com.dangerfield.drop2048.features.game.GameRoute
+import com.dangerfield.drop2048.features.game.ReelRoute
 import com.dangerfield.drop2048.libraries.flowroutines.ObserveEvents
 import com.dangerfield.drop2048.libraries.navigation.FeatureEntryPoint
 import com.dangerfield.drop2048.libraries.navigation.Router
@@ -67,6 +68,7 @@ class DebugFeatureEntryPoint(
                     is DebugEvent.Message -> showSnackBar(message = messageFor(event.message))
                     is DebugEvent.Copy -> clipboard.setText(AnnotatedString(event.text))
                     DebugEvent.OpenConfigOverrides -> router.navigate(ConfigOverridesRoute())
+                    DebugEvent.OpenReel -> router.navigate(ReelRoute())
                 }
             }
 

@@ -93,6 +93,7 @@ kotlin {
         }
 
         commonTest.dependencies {
+            implementation(projects.features.game)
             implementation(projects.libraries.ads)
             implementation(projects.libraries.billing)
             implementation(projects.features.debug)

@@ -673,6 +673,7 @@ private fun GameHeader(
                     color = GameColors.Ink,
                 ),
                 grouped = true,
+                punches = true,
             )
             BasicText(
                 text = stringResource(Res.string.game_best_score, groupThousands(state.best.toInt())),

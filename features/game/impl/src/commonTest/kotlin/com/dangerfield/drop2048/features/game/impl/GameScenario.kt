@@ -78,7 +78,7 @@ import kotlinx.coroutines.test.runCurrent
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class GameScenario private constructor(
     private val scope: TestScope,
-    private val start: GameState,
+    val start: GameState,
     val cache: FakeAppCache,
     val progress: FakeProgressRepository,
     val savedRuns: FakeSavedRunStore,
@@ -262,7 +262,7 @@ internal class GameScenario private constructor(
         const val LockDelayMillis = 150L
 
         /** `Motion.HardDropMillis`, plus enough to be past it. */
-        const val HardDropTravelMillis = 91L
+        const val HardDropTravelMillis = 131L
 
         /** Comfortably longer than any transcript a five-wide board can produce. */
         private const val ResolutionBudgetMillis = 10_000L
