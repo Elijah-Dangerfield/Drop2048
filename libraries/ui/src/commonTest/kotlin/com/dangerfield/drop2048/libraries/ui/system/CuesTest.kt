@@ -385,7 +385,7 @@ class CuesTest {
 /** Long enough apart that no human hand could ask for two clicks any closer. */
 private val HumanTapInterval: Duration = 120.milliseconds
 
-/** `Motion.RowBurstMillis` with reduce motion's 0.4 on it, which is the tight case. */
+/** About a row burst with reduce motion's 0.4 on it, which is the tight case. */
 private val ReducedRowBurstHold: Duration = 168.milliseconds
 
 /**

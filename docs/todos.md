@@ -172,22 +172,6 @@ constant: `FuseReach = 0.34f` at the bottom of `:libraries:ui`'s `Tile.kt`. This
 With C3a's per-step pacing (L58) the chain steps read well, and the single merge is now the one beat
 that looks plain by comparison.
 
-### The level-up callout overwrites the chain callout it lands on
-
-`ResolutionStep.LevelUp` is appended last in `Cascade.kt` and gets `ScoreOnlyMillis` (60) in
-`Playback.kt`. A later callout replaces the one before it by design (`Playback.callout()`'s KDoc
-makes that the precedence rule). So on any drop that both chains and levels up, `CHAIN xN` is on
-screen for 60ms and is then replaced by a routine `LEVEL n`.
-
-That is the exact failure C3a raised `CascadeStepMillis` from 195 to 300 to fix, undone from the
-other end. `Motion.CascadeStepMillis`'s own KDoc argues at length that the number the player is
-being congratulated on has to stay readable.
-
-Two shapes, and they are not equivalent: give `LevelUp` a real hold so both are read in order, or
-take the level announcement out of the toast channel entirely and put it on the level meter, which
-is the surface that already means "level". The second is better and is the same work as the entry
-below it.
-
 ### Level up is not distinguishable from anything else on screen
 
 `LEVEL n` is the same font, size, position and animation as `CHAIN x3` and `WILD!`. It is a state

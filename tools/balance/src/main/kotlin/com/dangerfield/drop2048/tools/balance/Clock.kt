@@ -5,7 +5,7 @@ import com.dangerfield.drop2048.libraries.cascade.Cascade
 import com.dangerfield.drop2048.libraries.cascade.Direction
 import com.dangerfield.drop2048.libraries.cascade.GameState
 import com.dangerfield.drop2048.libraries.cascade.Input
-import com.dangerfield.drop2048.libraries.cascade.ResolutionStep
+import com.dangerfield.drop2048.libraries.cascade.Pace
 import com.dangerfield.drop2048.libraries.cascade.Transcript
 import com.dangerfield.drop2048.libraries.cascade.Transition
 import kotlin.math.abs
@@ -127,32 +127,19 @@ object DropClock {
     private const val NEVER = Long.MAX_VALUE
 
     /**
-     * How long the transcript takes to play out on screen.
+     * How long the transcript takes to play out on screen, off the same schedule
+     * the game plays it with.
      *
-     * Mirrors `Playback.holdMillis` in `:features:game:impl`, which the harness
-     * cannot depend on because that module is Compose. The numbers matter for
-     * two things: the wall clock a run takes, and whether the resolution lasted
+     * It decides the wall clock a run takes, and whether the resolution lasted
      * long enough for the player to have queued the buffered move.
      *
-     * **The second one is why the hard drop bonus is worth zero here.** It is a
-     * step only a hard-dropped block produces, so giving it any hold at all would
+     * **The second one is why the hard drop bonus takes no time in [Pace].** It is
+     * a step only a hard-dropped block produces, so giving it any hold at all would
      * make a hard-dropped resolution longer than a timer-placed one, flip the
      * buffered move on the block after it, and let the drop control change where
-     * the *next* block lands. L40 says it cannot, and that is not a claim to
-     * defend by accident.
+     * the *next* block lands. L40 says it cannot.
      */
-    fun resolutionMillis(transcript: Transcript): Long = transcript.steps.sumOf { step ->
-        when (step) {
-            is ResolutionStep.Burst -> BURST_MILLIS
-            is ResolutionStep.HardDropBonus -> NO_BEAT_MILLIS
-
-            is ResolutionStep.Survival,
-            is ResolutionStep.LevelUp,
-            -> SCORE_ONLY_MILLIS
-
-            else -> CASCADE_STEP_MILLIS
-        }.toLong()
-    }
+    fun resolutionMillis(transcript: Transcript): Long = Pace.schedule(transcript).settleMillis.toLong()
 
     /**
      * Plays one drop with the timer running.
@@ -296,9 +283,4 @@ object DropClock {
     }
 
     private fun stepToward(from: Int, to: Int): Input = if (to > from) Input.MoveRight else Input.MoveLeft
-
-    private const val CASCADE_STEP_MILLIS = 150
-    private const val BURST_MILLIS = 420
-    private const val SCORE_ONLY_MILLIS = 60
-    private const val NO_BEAT_MILLIS = 0
 }

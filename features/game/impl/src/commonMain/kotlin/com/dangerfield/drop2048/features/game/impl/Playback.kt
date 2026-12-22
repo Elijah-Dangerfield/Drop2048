@@ -5,15 +5,15 @@ import com.dangerfield.drop2048.libraries.cascade.Board
 import com.dangerfield.drop2048.libraries.cascade.Cell
 import com.dangerfield.drop2048.libraries.cascade.MergeKind
 import com.dangerfield.drop2048.libraries.cascade.NumberBlock
+import com.dangerfield.drop2048.libraries.cascade.Pace
 import com.dangerfield.drop2048.libraries.cascade.ResolutionStep
 import com.dangerfield.drop2048.libraries.cascade.Transcript
 import com.dangerfield.drop2048.libraries.ui.system.Cue
-import com.dangerfield.drop2048.libraries.ui.system.Motion
 
 /**
  * One drawable moment of a resolution: the board as it stands *after* [step],
- * the running score at that moment, how long it should be held, and what it
- * sounds like.
+ * the running score at that moment, when after the lock it is reached, and what
+ * it sounds like.
  *
  * The engine is finished before any of this is on screen (SPEC 4.2). What the
  * transcript does not hand back is the board *between* steps — it returns the
@@ -30,7 +30,8 @@ data class PlaybackFrame(
     val board: Board,
     val cascadeStep: Int,
     val score: Long,
-    val holdMillis: Int,
+    /** Milliseconds after the lock, from the engine's [Pace]. */
+    val atMillis: Int,
     val cue: Cue?,
     val chained: Boolean,
     /** The cell the chaining merge landed in, so the callout floats off it. */
@@ -84,26 +85,35 @@ sealed interface GameCallout {
  * and level up (SPEC 4.2) — still advance the score, because a score that jumps
  * once at the end of a six-step cascade throws away the feedback SPEC 7 exists
  * to deliver. Only the ones that also have something to *say* get a cue.
+ *
+ * Merges that share a cascade step are 25ms apart, so only the first of them
+ * makes a sound and calls out the chain. It takes the heavy sound if any of them
+ * earned it. Frames are in the order they are seen,
+ * which can differ from the transcript's order inside one step. Two merges can
+ * only swap when neither uses the other's block, so every board is still right.
  */
 fun framesFor(before: Board, scoreBefore: Long, transcript: Transcript): List<PlaybackFrame> {
     var board = before
     var score = scoreBefore
-    val frames = mutableListOf<PlaybackFrame>()
-    transcript.steps.forEach { step ->
-        board = board.after(step)
-        score += step.points
-        frames += PlaybackFrame(
-            board = board,
-            cascadeStep = step.step,
-            score = score,
-            holdMillis = step.holdMillis(),
-            cue = step.cue(),
-            chained = step is ResolutionStep.Merge && step.step >= ChainedFrom,
-            chainAt = (step as? ResolutionStep.Merge)?.into?.takeIf { step.step >= ChainedFrom },
-            callout = step.callout(),
-        )
-    }
-    return frames
+    val led = mutableSetOf<Int>()
+    val bigSteps = transcript.merges.filter { it.result.points >= BigMergeFrom }.map { it.step }.toSet()
+    return transcript.steps.zip(Pace.schedule(transcript).at)
+        .sortedBy { (_, at) -> at }
+        .map { (step, at) ->
+            board = board.after(step)
+            score += step.points
+            val leads = step !is ResolutionStep.Merge || led.add(step.step)
+            PlaybackFrame(
+                board = board,
+                cascadeStep = step.step,
+                score = score,
+                atMillis = at,
+                cue = step.cue(big = step.step in bigSteps).takeIf { leads },
+                chained = step is ResolutionStep.Merge && step.step >= ChainedFrom,
+                chainAt = (step as? ResolutionStep.Merge)?.into?.takeIf { step.step >= ChainedFrom },
+                callout = step.callout().takeIf { leads },
+            )
+        }
 }
 
 private fun Board.after(step: ResolutionStep): Board = when (step) {
@@ -144,59 +154,6 @@ private fun Board.settled(step: ResolutionStep.Gravity): Board {
 }
 
 /**
- * How long the player looks at this step before the next one replaces it.
- *
- * **This is the cascade's pace, and C3a set it by watching one rather than by
- * reading the handoff.** Every step used to be held for the same 195ms, which
- * made a three-step chain arrive as a single flash — `CHAIN x2` was replaced by
- * `CHAIN x3` before either could be read — and gave the 2048 that ends a run
- * four tenths of a second on screen before its own row burst took it away.
- *
- * So the beats are now separated by what they are worth:
- *
- * - a **step-one merge** is what happens on most drops and has nothing to
- *   announce, so it gets the handoff's plain [Motion.MergeHoldMillis];
- * - a **chained merge** is the thing SPEC 21 says to keep, and gets
- *   [Motion.CascadeStepMillis], long enough for its callout to be read;
- * - a merge producing a **2048** gets [Motion.TerminalMergeMillis], because it is
- *   the only tile in the game that destroys itself and is otherwise never seen;
- * - a **burst** gets [Motion.RowBurstMillis], which SPEC 9 says is the longest
- *   sample in the game and should look like it;
- * - **gravity** gets the handoff's [Motion.GravitySettleMillis], slightly under a
- *   merge, because it is the consequence of the merge rather than an event;
- * - **survival and level up** move nothing and only exist so the score rolls
- *   rather than jumping once at the end;
- * - the **hard drop bonus** gets no beat at all. The press was the beat, and the
- *   block slamming to the floor is already on screen by the time this frame is
- *   drawn — holding for it would put a pause between the drop and its
- *   consequences. Its frame still exists, so the score is correct before the
- *   first merge lands.
- *
- * Reduce motion scales all of them together and never to zero (SPEC 16), so a
- * player who asked for less motion still sees the order things happened in.
- */
-private fun ResolutionStep.holdMillis(): Int = when (this) {
-    is ResolutionStep.Merge -> when {
-        result.points >= TerminalTier -> Motion.TerminalMergeMillis
-        step >= ChainedFrom -> Motion.CascadeStepMillis
-        else -> Motion.MergeHoldMillis
-    }
-
-    is ResolutionStep.Burst -> Motion.RowBurstMillis
-    is ResolutionStep.Gravity -> Motion.GravitySettleMillis
-
-    is ResolutionStep.HardDropBonus -> NoBeatMillis
-
-    is ResolutionStep.Survival,
-    is ResolutionStep.LevelUp,
-    -> ScoreOnlyMillis
-
-    is ResolutionStep.Detonation,
-    is ResolutionStep.BoardCleared,
-    -> Motion.CascadeStepMillis
-}
-
-/**
  * Gravity, survival and the hard drop bonus are the steps with nothing to say.
  * Gravity is the consequence of the merge that has already sounded, survival is a
  * payout that happens on every drop of every run, and the hard drop has already
@@ -208,8 +165,8 @@ private fun ResolutionStep.holdMillis(): Int = when (this) {
  * authored the key, so SPEC 7's "distinct sound" for the rarest frame in the
  * game now has one to be.
  */
-private fun ResolutionStep.cue(): Cue? = when (this) {
-    is ResolutionStep.Merge -> Cue.Merge(step = step, big = result.points >= BigMergeFrom)
+private fun ResolutionStep.cue(big: Boolean): Cue? = when (this) {
+    is ResolutionStep.Merge -> Cue.Merge(step = step, big = big)
     is ResolutionStep.Detonation -> Cue.Bomb
     is ResolutionStep.Burst -> Cue.Burst
     is ResolutionStep.LevelUp -> Cue.LevelUp
@@ -255,25 +212,3 @@ private const val BigMergeFrom = 256
 
 /** SPEC 8.2 calls out `CHAIN x2` upward, so step 1 is a merge and not a chain. */
 private const val ChainedFrom = 2
-
-/** SPEC 5.1's terminal tier. A 2048 cannot exist at rest, so it gets its own beat. */
-private const val TerminalTier = 2048
-
-/**
- * Long enough for the score roll to be seen starting, short enough that a level
- * up does not feel like the board stopped. These frames move nothing.
- */
-private const val ScoreOnlyMillis = 60
-
-/**
- * The hard drop bonus is scored, drawn and gone in the same frame as the landing.
- *
- * Zero rather than [ScoreOnlyMillis] because it is not a beat the player is
- * waiting for — and because the balance harness's `DropClock.resolutionMillis`
- * mirrors these numbers to decide whether a resolution lasted long enough for a
- * buffered move. A non-zero hold here would make a hard-dropped drop's resolution
- * measurably longer than a timer-placed one's, which would let the drop control
- * change *placement* on the next block. That is precisely the property L40 pins,
- * and `theDropControlChangesTheWallClockAndNothingElse` caught it.
- */
-private const val NoBeatMillis = 0

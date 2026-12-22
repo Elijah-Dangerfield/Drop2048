@@ -12,6 +12,7 @@ import com.dangerfield.drop2048.libraries.cascade.FallingBlock
 import com.dangerfield.drop2048.libraries.cascade.GameEvent
 import com.dangerfield.drop2048.libraries.cascade.GameState
 import com.dangerfield.drop2048.libraries.cascade.Input
+import com.dangerfield.drop2048.libraries.cascade.Pace
 import com.dangerfield.drop2048.libraries.cascade.Transition
 import androidx.lifecycle.viewModelScope
 import com.dangerfield.drop2048.libraries.achievements.AchievementId
@@ -171,6 +172,12 @@ class GameViewModel(
 
     private var frames: List<PlaybackFrame> = emptyList()
     private var frameIndex: Int = 0
+
+    /** When the next block may appear, in the same milliseconds [frames] are timed in. */
+    private var settleAt: Int = 0
+
+    /** The last resolution as the board draws it. The next one picks its blocks up from here. */
+    private var motion: BoardMotion? = null
 
     /** What [frames] were derived from, kept so a save can hand them back. */
     private var resolutionSnapshot: SavedResolution? = null
@@ -541,10 +548,11 @@ class GameViewModel(
             transcript = resolution.transcript,
         )
         frameIndex = resolution.frameIndex.coerceIn(0, frames.size)
+        settleAt = Pace.schedule(resolution.transcript).settleMillis
+        motion = BoardMotion.of(resolution.beforeBoard, resolution.transcript)
         playingSince = clock.now().toEpochMilliseconds()
         updateState {
-            it.copy(
-                phase = GamePhase.Resolving,
+            it.resolving().copy(
                 board = frames.getOrNull(frameIndex - 1)?.board ?: resolution.beforeBoard,
                 score = frames.getOrNull(frameIndex - 1)?.score ?: resolution.scoreBefore,
                 falling = null,
@@ -822,10 +830,10 @@ class GameViewModel(
         // would make that zero on every drop. The engine stays where the player
         // pressed; only the picture falls.
         if (landing != falling.cell) {
-            updateState { it.published().copy(falling = falling.copy(cell = landing)) }
+            updateState { it.published().copy(falling = falling.copy(cell = landing), hardDropping = true) }
             delay(reduced(Motion.HardDropMillis, reduceMotion).toLong())
         }
-        lock()
+        lock(hard = landing != falling.cell)
     }
 
     private suspend fun GameAction.pause() {
@@ -861,7 +869,7 @@ class GameViewModel(
     private suspend fun GameAction.resumePlay() {
         playingSince = clock.now().toEpochMilliseconds()
         if (frameIndex < frames.size) {
-            updateState { it.copy(phase = GamePhase.Resolving) }
+            updateState { it.resolving() }
             drivePlayback()
         } else {
             updateState { it.copy(phase = GamePhase.Playing) }
@@ -969,6 +977,7 @@ class GameViewModel(
     }
 
     private suspend fun GameAction.showFrame(index: Int) {
+        if (index < frameIndex) return
         val frame = frames.getOrNull(index) ?: return
         frameIndex = index + 1
         frame.cue?.let { sendEvent(GameEffect.Play(it)) }
@@ -989,6 +998,7 @@ class GameViewModel(
         frames = emptyList()
         frameIndex = 0
         resolutionSnapshot = null
+        if (state.inDanger && !engine.inDanger) sendEvent(GameEffect.Play(Cue.DangerExit))
         if (engine.isOver) {
             if (mayOfferContinue()) offerContinue() else endRun()
             return
@@ -1472,7 +1482,7 @@ class GameViewModel(
             .orEmpty()
             .map { it.id }
 
-    private suspend fun GameAction.lock() {
+    private suspend fun GameAction.lock(hard: Boolean = false) {
         lockJob?.cancel()
         lockPending = false
         lockResetUsed = false
@@ -1498,6 +1508,8 @@ class GameViewModel(
 
         frames = framesFor(before = before, scoreBefore = scoreBefore, transcript = transition.transcript)
         frameIndex = 0
+        settleAt = Pace.schedule(transition.transcript).settleMillis
+        motion = BoardMotion.of(before, transition.transcript, landing, hard, previous = motion)
         resolutionSnapshot = SavedResolution(
             beforeBoard = before,
             scoreBefore = scoreBefore,
@@ -1506,37 +1518,60 @@ class GameViewModel(
         )
         saveRun()
         updateState {
-            it.copy(
-                phase = GamePhase.Resolving,
+            it.resolving().copy(
                 board = before,
                 falling = null,
                 ghost = null,
+                hardDropping = false,
+                inDanger = it.inDanger || GameEvent.DangerEntered in transition.events,
                 chainStep = 0,
                 chainCell = null,
             )
         }
         sendEvent(GameEffect.Play(Cue.Lock))
-        transition.events.forEach { event ->
-            when (event) {
-                GameEvent.DangerEntered -> sendEvent(GameEffect.Play(Cue.DangerEnter))
-                GameEvent.DangerCleared -> sendEvent(GameEffect.Play(Cue.DangerExit))
-                else -> Unit
-            }
-        }
+        if (GameEvent.DangerEntered in transition.events) sendEvent(GameEffect.Play(Cue.DangerEnter))
         drivePlayback()
     }
 
+    /** How far into the resolution the last frame handed out was. */
+    private fun playhead(): Int = frames.getOrNull(frameIndex - 1)?.atMillis ?: 0
+
+    /** The board drawing the resolution from the instant [drivePlayback] picks it up at. */
+    private fun GameUiState.resolving(): GameUiState = copy(
+        phase = GamePhase.Resolving,
+        motion = this@GameViewModel.motion?.let { current ->
+            MotionPlay(
+                motion = current,
+                fromMillis = playhead(),
+                speed = ReducedSpeedBase / reduced(ReducedSpeedBase.toInt(), reduceMotion),
+                nonce = (motion?.nonce ?: 0) + 1,
+            )
+        },
+    )
+
+    /**
+     * Hands out the frames from [frameIndex] on. [resolving] has to go out with it,
+     * so the board starts drawing the same resolution from the same instant.
+     *
+     * Every frame is delayed from one starting point rather than from the frame
+     * before it. A `delay` always runs a little over, and chained delays add those
+     * up, which on a long cascade put the sound visibly behind the picture.
+     */
     private fun drivePlayback() {
         playbackJob?.cancel()
+        val from = playhead()
+        val calm = reduceMotion
         playbackJob = viewModelScope.launch {
-            var index = frameIndex
-            while (isActive && index < frames.size) {
-                val hold = reduced(frames[index].holdMillis, reduceMotion)
-                takeAction(GameAction.ShowFrame(index))
-                delay(hold.toLong())
-                index++
+            frames.withIndex().drop(frameIndex).forEach { (index, frame) ->
+                launch {
+                    delay(reduced(frame.atMillis - from, calm).toLong())
+                    takeAction(GameAction.ShowFrame(index))
+                }
             }
-            if (isActive) takeAction(GameAction.FinishResolution)
+            launch {
+                delay(reduced(settleAt - from, calm).toLong())
+                takeAction(GameAction.FinishResolution)
+            }
         }
     }
 
@@ -1631,6 +1666,10 @@ class GameViewModel(
         debug.overrides.value.tickIntervalMs?.let { return it.toLong() }
         return curve.msPerRow(engine.level).toLong()
     }
+
+    /** How long the block takes to cross a row on its own, or null while nothing is moving it. */
+    private fun fallMillis(): Int? =
+        if (tutorial.isRunning || debug.overrides.value.freezeTimer) null else intervalMillis().toInt()
 
     /**
      * Everything `run_record` wants that the engine does not count, folded in one
@@ -1797,6 +1836,8 @@ class GameViewModel(
         score = engine.score,
         best = best,
         level = engine.level,
+        fallMillis = fallMillis(),
+        hardDropping = false,
         levelFraction = engine.blocksDropped % engine.config.blocksPerLevel /
             engine.config.blocksPerLevel.toFloat(),
         dropIndex = engine.blocksDropped,
@@ -1833,6 +1874,9 @@ class GameViewModel(
 
     private companion object {
         const val LockDelayMillis = 150L
+
+        /** Any number long enough for `reduced` to divide without rounding. */
+        const val ReducedSpeedBase = 1_000f
 
         /**
          * Where SPEC 17's cascade histogram stops resolving individual depths.
@@ -1888,6 +1932,15 @@ data class GameUiState(
     val board: Board = Board.empty(1, 1),
     val falling: FallingBlock? = null,
     val ghost: Cell? = null,
+
+    /** Milliseconds a row at this level, or null while the drop clock is not running. */
+    val fallMillis: Int? = null,
+
+    /** [falling] is already at its landing cell, and the block is on its way there. */
+    val hardDropping: Boolean = false,
+
+    /** The resolution the board is drawing, which outlives [GamePhase.Resolving] by its last few sparks. */
+    val motion: MotionPlay? = null,
     /** Which drop this is, so the falling block's animators reset per block. */
     val dropIndex: Int = 0,
     val score: Long = 0,

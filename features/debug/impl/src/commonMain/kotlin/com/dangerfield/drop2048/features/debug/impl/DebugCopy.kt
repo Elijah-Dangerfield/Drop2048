@@ -112,6 +112,8 @@ object DebugCopy {
     const val LastAdResult = "Last result"
     const val AdGateInputs = "Gate inputs"
     const val AdWouldShow = "Nothing is blocking it."
+    const val Reel = "Record store preview"
+    const val ReelHint = "Four scripted scenes on the real game. Nothing is saved."
     const val ConfigOverrides = "Config overrides"
     const val ConfigOverridesHint = "Every remote key, editable here. Survives a relaunch."
 

@@ -177,6 +177,7 @@ class DebugViewModel(
             is DebugAction.ShowRewardedNow -> action.showRewardedNow()
             DebugAction.ShowInterstitialNow -> action.showInterstitialNow()
             DebugAction.OpenConfigOverrides -> sendEvent(DebugEvent.OpenConfigOverrides)
+            DebugAction.OpenReel -> sendEvent(DebugEvent.OpenReel)
         }
     }
 
@@ -518,6 +519,7 @@ sealed interface DebugEvent {
 
     /** SPEC 10's keys, on their own screen. See `ConfigOverridesRoute`. */
     data object OpenConfigOverrides : DebugEvent
+    data object OpenReel : DebugEvent
 }
 
 sealed interface DebugAction {
@@ -569,6 +571,7 @@ sealed interface DebugAction {
     data class ShowRewardedNow(val placement: AdPlacement) : DebugAction
     data object ShowInterstitialNow : DebugAction
     data object OpenConfigOverrides : DebugAction
+    data object OpenReel : DebugAction
 }
 
 /** The block palette the queue picker offers: every tier, plus the three specials. */

@@ -5,6 +5,7 @@ import com.dangerfield.drop2048.libraries.cascade.BlockValue
 import com.dangerfield.drop2048.libraries.cascade.Cell
 import com.dangerfield.drop2048.libraries.cascade.EngineConfig
 import com.dangerfield.drop2048.libraries.cascade.NumberBlock
+import com.dangerfield.drop2048.libraries.cascade.Pace
 import com.dangerfield.drop2048.libraries.flowroutines.testing.CoroutineTest
 import com.dangerfield.drop2048.libraries.ui.system.Cue
 import kotlin.test.Test
@@ -160,15 +161,41 @@ class GameViewModelTest : CoroutineTest() {
     }
 
     /**
+     * The tick comes due while the block is still on its way down, so it is
+     * handled the moment the lock is done. It belongs to the block that landed.
+     */
+    @Test
+    fun aTickDuringAHardDrop_leavesTheNextBlockAlone() = runUnitTest {
+        playing(picture = ".  .  2  .  .", fallingAt = Cell(2, 0)) {
+            advance(start.config.speed.msPerRow(1) - 50L)
+            land()
+
+            assertPhase(GamePhase.Resolving)
+            assertNull(state.falling)
+            assertEquals(12L, state.score, "only the drop itself has been paid for")
+
+            waitOutResolution()
+            assertEquals(0, state.falling?.cell?.row)
+        }
+    }
+
+    @Test
+    fun tappingDropTwice_dropsOneBlock() = runUnitTest {
+        playing(picture = ".  .  2  .  .", fallingAt = Cell(2, 0)) {
+            act(GameAction.HardDrop, GameAction.HardDrop)
+            advance(GameScenario.HardDropTravelMillis)
+            waitOutResolution()
+
+            assertPhase(GamePhase.Playing)
+            assertEquals(1, state.dropIndex)
+        }
+    }
+
+    /**
      * A two-step cascade, stopped one frame in.
      *
-     * It used to be a one-step merge asserted at the instant of the lock, which
-     * worked because `HardDrop` locked without any virtual time passing. There is
-     * no zero-time way to put a block down since decision D11 — [GameScenario.land]
-     * has to wait out the lock delay — so the first frame has always been drawn by
-     * the time the assertion runs. A deeper cascade is what restores the
-     * distinction: one merge shown, the second still to come, and the resolved
-     * board nowhere on screen yet.
+     * One merge shown, the second still to come, and the resolved board nowhere
+     * on screen yet.
      */
     @Test
     fun playback_walksTheTranscriptRatherThanJumpingToTheEnd() = runUnitTest {
@@ -180,6 +207,7 @@ class GameViewModelTest : CoroutineTest() {
             fallingAt = Cell(2, 0),
         ) {
             land()
+            advance(Pace.FirstContactMillis.toLong())
 
             assertPhase(GamePhase.Resolving)
             assertEquals(

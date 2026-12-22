@@ -1,37 +1,39 @@
 package com.dangerfield.drop2048.features.game.impl
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.dangerfield.drop2048.features.settings.ControlScheme
 import com.dangerfield.drop2048.libraries.cascade.Block
-import com.dangerfield.drop2048.libraries.ui.components.text.Text
-import com.dangerfield.drop2048.libraries.ui.debug.LocalBoardDiagnostics
-import com.dangerfield.drop2048.system.AppTheme
 import com.dangerfield.drop2048.libraries.cascade.Cell
 import com.dangerfield.drop2048.libraries.cascade.Direction
 import com.dangerfield.drop2048.libraries.cascade.NumberBlock
@@ -45,13 +47,18 @@ import com.dangerfield.drop2048.libraries.ui.components.game.LocalBoardScale
 import com.dangerfield.drop2048.libraries.ui.components.game.SpecialTile
 import com.dangerfield.drop2048.libraries.ui.components.game.TargetCell
 import com.dangerfield.drop2048.libraries.ui.components.game.Tile
+import com.dangerfield.drop2048.libraries.ui.components.game.TileShape
 import com.dangerfield.drop2048.libraries.ui.components.game.TileSlot
-import com.dangerfield.drop2048.libraries.ui.components.game.rememberTilePop
-import com.dangerfield.drop2048.libraries.ui.system.Motion
-import com.dangerfield.drop2048.libraries.ui.system.focusTarget
+import com.dangerfield.drop2048.libraries.ui.components.game.WellPadding
+import com.dangerfield.drop2048.libraries.ui.components.text.Text
+import com.dangerfield.drop2048.libraries.ui.debug.LocalBoardDiagnostics
 import com.dangerfield.drop2048.libraries.ui.system.color.BlockSpecial
+import com.dangerfield.drop2048.libraries.ui.system.color.GameColors
+import com.dangerfield.drop2048.libraries.ui.system.focusTarget
+import com.dangerfield.drop2048.system.AppTheme
 import com.dangerfield.drop2048.system.thenIfNotNull
 import kotlin.math.abs
+import kotlin.math.round
 import kotlin.math.roundToInt
 
 /**
@@ -106,120 +113,219 @@ fun GameBoard(
     val steerable = state.phase == GamePhase.Playing &&
         state.controlScheme != ControlScheme.Buttons
 
-    BoardWell(
-        modifier = modifier,
-        danger = state.inDanger && state.phase != GamePhase.StackedOut,
-        contentDescription = boardDescription,
+    val stage = rememberBoardStage(paused = state.phase == GamePhase.Paused)
+    val performance = stage.performanceOf(state)
+    val palette = AppTheme.blocks
+    val paint = remember(palette) { EffectPaint(palette) }
+    val cols = state.board.cols
+    val rows = state.board.rows
+
+    Box(
+        modifier = modifier.graphicsLayer {
+            if (stage.calm) return@graphicsLayer
+            val point = size.width / DesignBoardWidth
+            stage.performances.forEach {
+                val shake = it.shake()
+                translationX += shake.x * point
+                translationY += shake.y * point
+            }
+        },
     ) {
-        BoxWithConstraints(contentAlignment = Alignment.TopStart) {
-            val cols = state.board.cols
-            val rows = state.board.rows
-            val pitch = maxWidth / cols
-            val em = pitch * EmPerCell
-            val scale = BoardScale(em = em, cell = pitch - BoardScale(em = em).gutter * 2)
-            val pitchPx = with(LocalDensity.current) { pitch.toPx() }
+        BoardLayer(cols, rows) { at ->
+            if (!stage.calm) stage.performances.forEach { drawSpill(it, at, paint) }
+        }
 
-            CompositionLocalProvider(LocalBoardScale provides scale) {
-                Box(
-                    modifier = Modifier
-                        .size(width = pitch * cols, height = pitch * rows)
-                        .steering(
-                            enabled = steerable,
-                            startCol = state.falling?.cell?.col ?: 0,
-                            cellWidthPx = pitchPx,
-                            onSteerTo = onSteerTo,
-                            onFlickDown = onFlickDown,
-                        ),
-                ) {
-                    Slots(
-                        cols = cols,
-                        rows = rows,
-                        activeCol = state.falling?.cell?.col,
-                        scale = scale,
-                        pitch = pitch,
-                    )
+        BoardWell(
+            danger = state.inDanger && state.phase != GamePhase.StackedOut,
+            contentDescription = boardDescription,
+        ) {
+            BoxWithConstraints(contentAlignment = Alignment.TopStart) {
+                val pitch = maxWidth / cols
+                val scale = boardScale(pitch)
+                val pitchPx = with(LocalDensity.current) { pitch.toPx() }
 
-                    // SPEC 19. Drawn under the blocks so a coordinate never hides
-                    // the face it labels, and above the slots so it is legible on
-                    // an empty cell.
-                    if (LocalBoardDiagnostics.current.showCellCoordinates) {
-                        CellCoordinates(cols = cols, rows = rows, scale = scale, pitch = pitch)
-                    }
+                CompositionLocalProvider(LocalBoardScale provides scale) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = pitch * cols, height = pitch * rows)
+                            .steering(
+                                enabled = steerable,
+                                startCol = state.falling?.cell?.col ?: 0,
+                                cellWidthPx = pitchPx,
+                                onSteerTo = onSteerTo,
+                                onFlickDown = onFlickDown,
+                            ),
+                    ) {
+                        Slots(
+                            cols = cols,
+                            rows = rows,
+                            activeCol = state.falling?.cell?.col,
+                            scale = scale,
+                            pitch = pitch,
+                        )
 
-                    state.board.cells.forEachIndexed { index, block ->
-                        if (block == null) return@forEachIndexed
-                        val at = Cell(index % cols, index / cols)
-                        key(at) {
-                            PlacedBlock(
-                                block = block,
-                                at = at,
+                        // SPEC 19. Drawn under the blocks so a coordinate never hides
+                        // the face it labels, and above the slots so it is legible on
+                        // an empty cell.
+                        if (LocalBoardDiagnostics.current.showCellCoordinates) {
+                            CellCoordinates(cols = cols, rows = rows, scale = scale, pitch = pitch)
+                        }
+
+                        BoardLayer(cols, rows, padding = 0.dp) { at ->
+                            if (stage.calm) return@BoardLayer
+                            stage.streaks.forEach { drawStreak(it, at, paint) }
+                            stage.performances.forEach { drawLight(it, at, paint) }
+                        }
+
+                        Blocks(performance = performance, scale = scale, pitchPx = pitchPx, calm = stage.calm)
+
+                        // Under the ghost and over the blocks. It is the quiet half
+                        // of the pair — the ghost is what moves with the finger, and
+                        // the moment the two coincide is the beat's own answer.
+                        state.tutorial?.target?.let { target ->
+                            TargetCell(
                                 scale = scale,
-                                pitch = pitch,
+                                modifier = Modifier
+                                    .zIndex(TargetLayer)
+                                    .offset(
+                                        x = pitch * target.col + scale.gutter,
+                                        y = pitch * target.row + scale.gutter,
+                                    )
+                                    .focusTarget(TargetFocusKey)
+                                    .thenIfNotNull(targetDescription) { label ->
+                                        semantics { contentDescription = label }
+                                    },
                             )
                         }
-                    }
 
-                    // Under the ghost and under the blocks. It is the quiet half
-                    // of the pair — the ghost is what moves with the finger, and
-                    // the moment the two coincide is the beat's own answer.
-                    state.tutorial?.target?.let { target ->
-                        TargetCell(
-                            scale = scale,
-                            modifier = Modifier
-                                .offset(
-                                    x = pitch * target.col + scale.gutter,
-                                    y = pitch * target.row + scale.gutter,
-                                )
-                                .focusTarget(TargetFocusKey)
-                                .thenIfNotNull(targetDescription) { label ->
-                                    semantics { contentDescription = label }
-                                },
-                        )
-                    }
-
-                    state.ghost?.let { landing ->
-                        state.falling?.let { falling ->
-                            landingPreview(state.board, falling.block, landing).forEach { ghost ->
-                                key(ghost.cell) {
-                                    Ghost(ghost = ghost, scale = scale, pitch = pitch)
+                        state.ghost?.let { landing ->
+                            state.falling?.let { falling ->
+                                landingPreview(state.board, falling.block, landing).forEach { ghost ->
+                                    key(ghost.cell) {
+                                        Ghost(
+                                            ghost = ghost,
+                                            isLanding = ghost.cell == landing,
+                                            body = stage.falling,
+                                            scale = scale,
+                                            pitch = pitch,
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    state.falling?.let { falling ->
-                        key(state.dropIndex) {
-                            FallingBlock(
-                                block = falling.block,
-                                at = falling.cell,
-                                scale = scale,
-                                pitchPx = pitchPx,
-                                description = fallingDescription,
-                            )
-                            if (LocalBoardDiagnostics.current.showMergeArrows) {
-                                MergePriority(
-                                    at = falling.cell,
-                                    lastDirection = falling.lastDirection,
+                        state.falling?.let { falling ->
+                            key(state.dropIndex) {
+                                FallingBlock(
+                                    block = falling.block,
+                                    body = stage.falling,
                                     scale = scale,
-                                    pitch = pitch,
+                                    pitchPx = pitchPx,
+                                    description = fallingDescription,
                                 )
+                                if (LocalBoardDiagnostics.current.showMergeArrows) {
+                                    MergePriority(
+                                        at = falling.cell,
+                                        lastDirection = falling.lastDirection,
+                                        scale = scale,
+                                        pitch = pitch,
+                                    )
+                                }
                             }
-                        }
-                    }
-
-                    if (calloutText != null) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .matchParentSize()
-                                .offset(y = -pitch * rows * ToastRise),
-                        ) {
-                            GameToast(text = calloutText, key = state.calloutNonce, scale = scale)
                         }
                     }
                 }
             }
         }
+
+        BoardLayer(cols, rows) { at ->
+            if (!stage.calm) stage.performances.forEach { drawEffects(it, at, paint) }
+        }
+
+        if (calloutText != null) {
+            BoxWithConstraints(modifier = Modifier.matchParentSize()) {
+                val scale = boardScale((maxWidth - WellPadding * 2) / cols)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.matchParentSize().offset(y = -maxHeight * ToastRise),
+                ) {
+                    GameToast(
+                        text = calloutText,
+                        key = state.calloutNonce,
+                        scale = scale,
+                        emphasis = state.callout.emphasis,
+                        continues = (state.callout as? GameCallout.Chain)?.let { it.step > 2 } == true,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A canvas over the whole board. Not clipped, so what is drawn on it may leave
+ * the well.
+ */
+@Composable
+private fun BoxScope.BoardLayer(
+    cols: Int,
+    rows: Int,
+    padding: Dp = WellPadding,
+    draw: DrawScope.(BoardGeometry) -> Unit,
+) {
+    Box(
+        modifier = Modifier.matchParentSize().drawBehind {
+            val inset = padding.toPx()
+            val pitch = (size.width - inset * 2f) / cols
+            val gutter = pitch * EmPerCell * GutterEm
+            draw(BoardGeometry(inset, pitch, pitch - gutter * 2f, cols, rows))
+        },
+    )
+}
+
+private fun boardScale(pitch: Dp): BoardScale {
+    val em = pitch * EmPerCell
+    return BoardScale(em = em, cell = pitch - BoardScale(em = em).gutter * 2)
+}
+
+/** How much louder than a two-step chain a callout is drawn. */
+private val GameCallout?.emphasis: Float
+    get() = when (this) {
+        GameCallout.RowBust, GameCallout.BoardCleared -> 1.28f
+        GameCallout.Detonation -> 1.2f
+        is GameCallout.Chain -> 1f + 0.035f * (step - 2).coerceAtMost(8)
+        GameCallout.Wildcard, is GameCallout.LevelUp, null -> 1f
+    }
+
+/**
+ * Every block at rest and every block in the middle of a resolution.
+ *
+ * A resolution knows from the start which blocks it will make, so only the ones
+ * on the board now, or about to be, are composed. The rest would be read out by a
+ * screen reader before they exist.
+ */
+@Composable
+private fun Blocks(performance: Performance, scale: BoardScale, pitchPx: Float, calm: Boolean) {
+    val present by remember(performance) {
+        derivedStateOf {
+            performance.motion.tiles.filter {
+                performance.time >= it.bornAt - ComposeAheadMillis && performance.time < it.goneAt
+            }
+        }
+    }
+    present.forEach { track ->
+        key(track.id) {
+            BoardBlock(track = track, performance = performance, scale = scale, pitchPx = pitchPx, calm = calm)
+        }
+    }
+    if (!calm && performance.motion.effects.any { it is BoardEffect.Dim }) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(DimLayer)
+                .graphicsLayer { alpha = performance.dim() }
+                .background(GameColors.BoardWell),
+        )
     }
 }
 
@@ -382,122 +488,100 @@ private val Direction.mark: String
     }
 
 /**
- * A block at rest, popping whenever it arrives or changes.
+ * One block, wherever its [track] has it.
  *
- * Keyed on its cell by the caller and replayed on the block itself, which covers
- * both halves of the design's "every landing, merge result and gravity-settled
- * tile pops". A block that moved is a new cell and therefore a new composition; a
- * 4 becoming an 8 in place is the same cell with a different block, and without
- * the block in the key that one merge — the one the player was aiming for — would
- * be the only merge with no feedback at all.
+ * Position and shape are read inside the layer, so a frame moves the block without
+ * composing, measuring or drawing it again. A block that does nothing this drop
+ * never reads the clock at all.
  */
 @Composable
-private fun PlacedBlock(block: Block, at: Cell, scale: BoardScale, pitch: Dp) {
-    val pop = rememberTilePop()
-    val still = LocalInspectionMode.current
-    LaunchedEffect(block, still) {
-        if (!still) pop.replay()
+private fun BoardBlock(
+    track: TileTrack,
+    performance: Performance,
+    scale: BoardScale,
+    pitchPx: Float,
+    calm: Boolean,
+) {
+    val pose = remember(track) { TilePose() }
+    Box(
+        modifier = Modifier
+            .zIndex(track.layer.ordinal.toFloat())
+            .graphicsLayer {
+                track.poseAt(if (track.isAnimated) performance.time else 0f, pose, calm)
+                place(pose, pitchPx, scale)
+            },
+    ) {
+        Face(block = track.block, scale = scale)
+        if (!calm && track.isAnimated) {
+            Box(
+                modifier = Modifier
+                    .size(scale.cell)
+                    .graphicsLayer {
+                        track.poseAt(performance.time, pose, calm)
+                        alpha = pose.flash
+                    }
+                    .background(Color.White, TileShape),
+            )
+        }
     }
+}
 
-    val position = Modifier.offset(x = pitch * at.col + scale.gutter, y = pitch * at.row + scale.gutter)
+private fun GraphicsLayerScope.place(pose: TilePose, pitchPx: Float, scale: BoardScale) {
+    val gutter = scale.gutter.toPx()
+    translationX = snapped(pose.x, pitchPx, gutter)
+    translationY = snapped(pose.y, pitchPx, gutter)
+    scaleX = pose.scaleX
+    scaleY = pose.scaleY
+    rotationZ = pose.degrees
+    alpha = pose.alpha
+    transformOrigin = if (pose.grounded) Grounded else TransformOrigin.Center
+}
+
+/** On a whole pixel in its cell, so a resting block's edges are as sharp as the slot's under it. */
+private fun snapped(cells: Float, pitchPx: Float, gutter: Float): Float {
+    val at = cells * pitchPx + gutter
+    return if (cells == round(cells)) round(at) else at
+}
+
+@Composable
+private fun Face(block: Block, scale: BoardScale, modifier: Modifier = Modifier, lifted: Boolean = false) {
     when (block) {
-        is NumberBlock -> Tile(value = block.value.points, scale = scale, pop = pop.value, modifier = position)
-        is SpecialBlock -> SpecialTile(
-            special = block.special.face,
-            scale = scale,
-            pop = pop.value,
-            modifier = position,
-        )
+        is NumberBlock -> Tile(value = block.value.points, scale = scale, lifted = lifted, modifier = modifier)
+        is SpecialBlock -> SpecialTile(special = block.special.face, scale = scale, lifted = lifted, modifier = modifier)
     }
 }
 
 @Composable
-private fun Ghost(ghost: GhostCell, scale: BoardScale, pitch: Dp) {
-    val target = { cell: Cell -> pitch * cell.col + scale.gutter to pitch * cell.row + scale.gutter }
-    val (x, y) = target(ghost.cell)
+private fun Ghost(ghost: GhostCell, isLanding: Boolean, body: FallingBody, scale: BoardScale, pitch: Dp) {
     LandingGhost(
         willMerge = ghost.bright,
         label = ghost.label,
         scale = scale,
-        modifier = Modifier.offset(x = x, y = y),
+        modifier = Modifier
+            .zIndex(GhostLayer)
+            .offset(x = pitch * ghost.cell.col + scale.gutter, y = pitch * ghost.cell.row + scale.gutter)
+            .graphicsLayer { alpha = body.ghostAlpha(ghost.cell, isLanding) },
     )
 }
 
-/**
- * The block in flight: the one thing on this board that moves *between* cells.
- *
- * No sibling repo has anything like it — every animation in them is a per-cell
- * `Animatable`, which cannot express travel — so the position is two
- * `Animatable`s in pixels, read inside `graphicsLayer` and never during
- * composition. Reading them in the composable body would recompose the tile and
- * its numeral on every frame of every drop, and the
- * `AnimatedStateReadInComposition` detekt rule fails the build over it.
- *
- * The two axes have different curves on purpose, and they are the handoff's:
- * `top .11s linear`, `left .07s ease-out`. The descent has to be linear because
- * it steps one whole row per tick — ease anything onto it and a constant-rate
- * fall acquires a heartbeat. The sideways step is eased because it is a response
- * to a finger rather than a consequence of gravity.
- */
+/** The block in flight, drawn wherever [body] has it. */
 @Composable
 private fun FallingBlock(
     block: Block,
-    at: Cell,
+    body: FallingBody,
     scale: BoardScale,
     pitchPx: Float,
     description: String?,
 ) {
-    val still = LocalInspectionMode.current
-    val gutterPx = with(LocalDensity.current) { scale.gutter.toPx() }
-    val x = remember { Animatable(at.col * pitchPx + gutterPx) }
-    val y = remember { Animatable(at.row * pitchPx + gutterPx) }
-
-    LaunchedEffect(at.col, pitchPx, still) {
-        val target = at.col * pitchPx + gutterPx
-        if (still) {
-            x.snapTo(target)
-        } else {
-            x.animateTo(target, tween(Motion.StepSideMillis, easing = LinearOutSlowInEasing))
-        }
-    }
-    LaunchedEffect(at.row, pitchPx, still) {
-        val target = at.row * pitchPx + gutterPx
-        if (still) {
-            y.snapTo(target)
-        } else {
-            // One row is gravity and takes the handoff's per-step time. More than
-            // one is a hard drop (decision D21), and [Motion.HardDropMillis] is
-            // fixed however far it falls, so the thud always lands on time — a
-            // per-row descent would make a drop from row 0 take seven times as
-            // long as one from row 6.
-            val far = abs(target - y.value) > pitchPx * 1.5f
-            val millis = if (far) Motion.HardDropMillis else Motion.StepDownMillis
-            y.animateTo(target, tween(millis, easing = LinearEasing))
-        }
-    }
-
-    val position = Modifier
-        .graphicsLayer {
-            translationX = x.value
-            translationY = y.value
-        }
-        .thenIfNotNull(description) { label -> semantics { contentDescription = label } }
-
-    when (block) {
-        is NumberBlock -> Tile(
-            value = block.value.points,
-            scale = scale,
-            lifted = true,
-            modifier = position,
-        )
-
-        is SpecialBlock -> SpecialTile(
-            special = block.special.face,
-            scale = scale,
-            lifted = true,
-            modifier = position,
-        )
-    }
+    Face(
+        block = block,
+        scale = scale,
+        lifted = true,
+        modifier = Modifier
+            .zIndex(FallingLayer)
+            .graphicsLayer { place(body.pose(), pitchPx, scale) }
+            .thenIfNotNull(description) { label -> semantics { contentDescription = label } },
+    )
 }
 
 val Special.face: BlockSpecial
@@ -516,8 +600,25 @@ val Special.face: BlockSpecial
  */
 private const val EmPerCell = 0.24f
 
-/** The handoff puts the toast at 40% of the board's height rather than at its centre. */
-private const val ToastRise = 0.10f
+/** [BoardScale.gutter], for the canvases that draw between cells rather than in them. */
+private const val GutterEm = 0.16f
+
+/** The width the shake's points are written against. */
+private const val DesignBoardWidth = 408f
+
+/** Puts the callout a fifth of the way down the board, clear of the chain it is about. */
+private const val ToastRise = 0.30f
+
+/** Long enough to compose a block before the frame it appears on. */
+private const val ComposeAheadMillis = 120
+
+private val Grounded = TransformOrigin(0.5f, 1f)
+
+/** Over every [TileLayer] but the spotlight's, which is what the dark is for. */
+private val DimLayer = TileLayer.Spotlight.ordinal - 0.5f
+private const val TargetLayer = 4f
+private const val GhostLayer = 5f
+private const val FallingLayer = 6f
 
 /**
  * The design's `dy > 30px` flick threshold, in dp because 30 CSS pixels is 30dp.

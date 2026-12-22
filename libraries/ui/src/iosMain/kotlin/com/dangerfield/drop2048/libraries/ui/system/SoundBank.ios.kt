@@ -105,7 +105,7 @@ private class BundledSoundPlayer : SoundPlayer {
  * The same file, opened [Voices] times, handed out in turn.
  *
  * Three rather than one is what stops a cascade clipping itself; three rather
- * than twelve is because the merges are `Motion.CascadeStepMillis` apart and the
+ * than twelve is because the merges are a quarter of a second apart and the
  * samples are clicks, so the fourth voice would never be reached.
  */
 private class SoundVoices(private val players: List<AVAudioPlayer>) {

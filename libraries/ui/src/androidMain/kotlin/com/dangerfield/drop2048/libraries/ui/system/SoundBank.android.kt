@@ -85,8 +85,8 @@ private class SoundPoolPlayer(context: Context) : SoundPlayer {
 
         /**
          * Enough for a deep cascade to overlap itself without any step being
-         * stolen. A six-step chain at `Motion.CascadeStepMillis` puts six merges
-         * inside about a second, and the burst that can follow them is the
+         * stolen. A six-step chain at 250ms a step puts six merges
+         * inside a second and a half, and the burst that can follow them is the
          * longest sample in the game.
          */
         const val MaxStreams = 12

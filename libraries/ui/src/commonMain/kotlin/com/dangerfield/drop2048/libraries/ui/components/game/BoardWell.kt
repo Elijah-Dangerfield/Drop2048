@@ -2,6 +2,8 @@ package com.dangerfield.drop2048.libraries.ui.components.game
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -25,6 +28,8 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dangerfield.drop2048.libraries.ui.components.rememberLoopingFloat
+import com.dangerfield.drop2048.libraries.ui.system.LocalReduceMotion
 import com.dangerfield.drop2048.libraries.ui.system.Motion
 import com.dangerfield.drop2048.libraries.ui.system.color.GameColors
 import com.dangerfield.drop2048.system.thenIfNotNull
@@ -46,7 +51,8 @@ import com.dangerfield.drop2048.system.thenIfNotNull
  *
  * The danger cross-fade is 300ms and read in the draw phase. A fast swap to red
  * reads as a rendering glitch rather than as a state change, which is the
- * specific mistake the slow duration exists to avoid.
+ * specific mistake the slow duration exists to avoid. The glow then breathes for
+ * as long as the danger lasts, unless the player asked for less motion.
  *
  * This is a separate component from the template's `BoardSurface`, which dresses
  * a light-theme panel and is what the game screen currently uses. The two will
@@ -75,20 +81,35 @@ fun BoardWell(
         label = "board-glow",
     )
 
+    val breath = if (danger && !LocalReduceMotion.current) {
+        rememberLoopingFloat(
+            initialValue = 1f,
+            targetValue = ShallowBreath,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = Motion.DangerBreathMillis / 2),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "board-breath",
+            previewValue = 1f,
+        )
+    } else {
+        FullBreath
+    }
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .thenIfNotNull(contentDescription) { label ->
                 semantics { this.contentDescription = label; isTraversalGroup = true }
             }
-            .drawBehind { drawWell(ring, glow) }
+            .drawBehind { drawWell(ring, glow, breath) }
             .padding(WellPadding)
             .graphicsLayer { clip = true; shape = RoundedCornerShape(InnerRadius) },
         content = content,
     )
 }
 
-private fun DrawScope.drawWell(ring: State<Color>, glow: State<Float>) {
+private fun DrawScope.drawWell(ring: State<Color>, glow: State<Float>, breath: State<Float>) {
     val radius = CornerRadius(BoardRadius.toPx())
     val ringWidth = RingWidth.toPx()
 
@@ -97,7 +118,7 @@ private fun DrawScope.drawWell(ring: State<Color>, glow: State<Float>) {
             val spread = ringWidth + GlowStep.toPx() * (layer + 1)
             drawRoundRect(
                 color = GameColors.DangerGlow.copy(
-                    alpha = GameColors.DangerGlow.alpha * glow.value / (GlowLayers * (layer + 1)),
+                    alpha = GameColors.DangerGlow.alpha * glow.value * breath.value / (GlowLayers * (layer + 1)),
                 ),
                 topLeft = Offset(-spread, -spread),
                 size = Size(size.width + spread * 2f, size.height + spread * 2f),
@@ -135,3 +156,7 @@ private val RingWidth: Dp = 4.dp
 private val InnerShadowDepth: Dp = 24.dp
 private val GlowStep: Dp = 12.dp
 private const val GlowLayers = 3
+
+/** The bottom of the danger glow's breath, as a share of the top of it. */
+private const val ShallowBreath = 0.55f
+private val FullBreath: State<Float> = mutableFloatStateOf(1f)
