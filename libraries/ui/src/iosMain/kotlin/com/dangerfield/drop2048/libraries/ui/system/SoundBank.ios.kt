@@ -11,6 +11,10 @@ import platform.AVFAudio.AVAudioSessionCategoryAmbient
 import platform.AVFAudio.setActive
 import platform.Foundation.NSBundle
 import platform.Foundation.NSURL
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_queue_attr_make_with_qos_class
+import platform.darwin.dispatch_queue_create
+import platform.posix.QOS_CLASS_USER_INTERACTIVE
 
 @Composable
 actual fun rememberPlatformSoundPlayer(enabled: Boolean): SoundPlayer {
@@ -43,11 +47,22 @@ actual fun rememberPlatformSoundPlayer(enabled: Boolean): SoundPlayer {
  * `Ambient`, so the game honours the ring/silent switch and does not stop
  * whatever the player was already listening to. A puzzle game that kills
  * somebody's podcast to play a click is a game they turn the sound off in.
+ *
+ * ### Off the main thread
+ *
+ * `play()` waits for the audio hardware, usually for a few milliseconds and now
+ * and then for a quarter of a second. On the main thread that is a frozen board,
+ * and it showed as a hitch whenever a drag crossed several columns. One serial
+ * queue keeps the sounds in order.
  */
 @OptIn(ExperimentalForeignApi::class)
 private class BundledSoundPlayer : SoundPlayer {
 
     private val voices: Map<Sound, SoundVoices> = load()
+    private val queue = dispatch_queue_create(
+        label = "com.dangerfield.drop2048.sound",
+        attr = dispatch_queue_attr_make_with_qos_class(null, QOS_CLASS_USER_INTERACTIVE, 0),
+    )
 
     private fun load(): Map<Sound, SoundVoices> {
         Catching {
@@ -88,11 +103,14 @@ private class BundledSoundPlayer : SoundPlayer {
     }.getOrNull()
 
     override fun play(sound: Sound, pitchSteps: Int) {
-        val player = voices[sound]?.next() ?: return
-        Catching {
-            player.rate = SoundBank.rate(pitchSteps)
-            player.currentTime = 0.0
-            player.play()
+        val voices = voices[sound] ?: return
+        dispatch_async(queue) {
+            Catching {
+                val player = voices.next()
+                player.rate = SoundBank.rate(pitchSteps)
+                player.currentTime = 0.0
+                player.play()
+            }
         }
     }
 
