@@ -65,6 +65,7 @@ internal fun ReelScreen(games: ReelGames) {
     var shot by remember { mutableIntStateOf(NotStarted) }
     val shots = remember { listOf(ReelScenes[2], ReelScenes[3]) + ReelScenes }
 
+    LaunchedEffect(Unit) { games.begin() }
     Box(Modifier.fillMaxSize().background(CardColor)) {
         if (shot in shots.indices) {
             key(take, shot) {

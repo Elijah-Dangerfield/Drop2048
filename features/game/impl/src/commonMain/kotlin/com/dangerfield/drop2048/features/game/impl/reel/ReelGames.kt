@@ -1,5 +1,6 @@
 package com.dangerfield.drop2048.features.game.impl.reel
 
+import com.dangerfield.drop2048.features.debug.DebugController
 import com.dangerfield.drop2048.features.debug.NoDebugController
 import com.dangerfield.drop2048.features.debug.NoDiagnostics
 import com.dangerfield.drop2048.features.game.impl.GameViewModel
@@ -49,7 +50,11 @@ class ReelGames(
     private val clock: Clock,
     private val appLifecycle: AppLifecycle,
     private val continuesPerRun: RewardedContinuesPerRun,
+    private val debug: DebugController,
 ) {
+    /** Keeps whatever the game reports about itself out of the real numbers. */
+    internal fun begin() = debug.markDebugSession()
+
     internal fun gameFor(scene: ReelScene): GameViewModel = GameViewModel(
         runFactory = object : RunFactory {
             override fun newRun(): StartedRun = scene.run()
