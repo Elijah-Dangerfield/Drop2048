@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/Elijah-Dangerfield/Drop2048/compare/v0.3.3...v0.4.0) (2026-12-22)
+
+
+### Features
+
+* **game:** give falling, merging and clearing continuous motion ([d14a155](https://github.com/Elijah-Dangerfield/Drop2048/commit/d14a1554b8ec2eea232331c9ef86451fa75fbb63))
+* **game:** light the pressed button and the 2048 as it forms ([4268513](https://github.com/Elijah-Dangerfield/Drop2048/commit/4268513e6323f4152441b63c9db0619d87dc6859))
+* **game:** open the store recording from a link ([8ba92ca](https://github.com/Elijah-Dangerfield/Drop2048/commit/8ba92ca5f5bd087901ebd0cc344f0c85b0509864))
+
+
+### Bug Fixes
+
+* **game:** keep a late tick or a second tap off the next block ([887d74f](https://github.com/Elijah-Dangerfield/Drop2048/commit/887d74ff022815b192ffd468dfbea18ceb9f9194))
+* **game:** keep sounds from freezing the board on iOS ([885531e](https://github.com/Elijah-Dangerfield/Drop2048/commit/885531e521fff8d13bfbe820b69f985c1dbe4c74))
+
 ## [0.3.3](https://github.com/Elijah-Dangerfield/Drop2048/compare/v0.3.2...v0.3.3) (2026-12-20)
 
 
