@@ -94,9 +94,13 @@ abstract class SEAViewModel<S : Any, E : Any, A : Any>(
     val eventFlow = events.receiveAsFlow()
 
     /**
-     * The current state value
+     * The state as of the last [updateState].
+     *
+     * Not [stateFlow]'s value, which a collector copies across and which is
+     * therefore still the old one when two actions are handled back to back. A
+     * handler that opens with "am I still playing?" has to get today's answer.
      */
-    val state: S get() = stateFlow.value
+    val state: S get() = mutableStateFlow.value
 
     init {
         viewModelScope.launch {
