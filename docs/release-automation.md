@@ -188,9 +188,9 @@ All three empty = Sentry release creation is skipped; the pipeline otherwise run
 
 ### One-time App Store Connect setup
 
-The pipeline uploads the binary and the [English description and release notes](store/listing.md). Complete the rest of the listing in App Store Connect before submission.
+The pipeline uploads the binary and the [English listing text](store/listing.md). Images and video have their own command. Complete the rest of the listing in App Store Connect before submission.
 
-- [ ] App info: name, subtitle, category, privacy policy URL
+- [ ] App info: name, category, privacy policy URL
 - [ ] Pricing + availability
 - [ ] Screenshots (≥ 6.5" iPhone set)
 - [ ] Keywords and support URL

@@ -342,9 +342,17 @@ end
 
 STORE_COPY = File.expand_path("../../../docs/store/en-US", __dir__)
 
-def store_text(filename)
+# What `deliver` calls each field, the file it is kept in, and Apple's limit.
+STORE_FIELDS = {
+  "description.txt" => ["description-ios.txt", 4000],
+  "subtitle.txt" => ["subtitle.txt", 30],
+  "keywords.txt" => ["keywords.txt", 100],
+  "promotional_text.txt" => ["promotional-text.txt", 170],
+}.freeze
+
+def store_text(filename, limit = 4000)
   text = File.read(File.join(STORE_COPY, filename), encoding: "UTF-8").strip
-  UI.user_error!("Expected 1 to 4000 characters in #{filename}") unless text.length.between?(1, 4000)
+  UI.user_error!("Expected 1 to #{limit} characters in #{filename}") unless text.length.between?(1, limit)
   text
 end
 
@@ -357,12 +365,12 @@ def store_release_notes(version)
 end
 
 def build_store_metadata(version)
-  description = store_text("description.txt")
+  fields = STORE_FIELDS.transform_values { |filename, limit| store_text(filename, limit) }
   notes = store_release_notes(version)
   dir = Dir.mktmpdir("deliver-metadata-")
   locale_dir = File.join(dir, "en-US")
   FileUtils.mkdir_p(locale_dir)
-  File.write(File.join(locale_dir, "description.txt"), description)
+  fields.each { |field, text| File.write(File.join(locale_dir, field), text) }
   File.write(File.join(locale_dir, "release_notes.txt"), notes)
   dir
 end
