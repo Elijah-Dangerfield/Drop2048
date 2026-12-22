@@ -310,7 +310,7 @@ or a file.
       Free now, two review cycles once anything is submitted.
     - **Bump the legal version**, because the launch gate re-asks for acceptance on the version and
       not on the text.
-20. **Store screenshots.** iOS: made, see `screenshots.md`. Play: still the old set.
+20. **Store screenshots.** Made for both stores, see `screenshots.md`.
 
 ### Xcode-only, nobody else can do these
 

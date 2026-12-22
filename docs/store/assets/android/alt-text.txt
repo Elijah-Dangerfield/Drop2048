@@ -1,0 +1,17 @@
+feature-graphic.png
+A gold 2048 block bursts out of a row of colorful numbered blocks, on a deep purple background.
+
+01-row-bust.png
+Make 2048. Bust the row. A gold 2048 block flashes and sends the other blocks in its row flying.
+
+02-chain.png
+One drop. Nine merges. A falling 4 is about to set off a chain of blocks that runs from 4 up to 1024.
+
+03-one-gap.png
+One gap left. The board glows red and is almost full as a 32 falls toward a matching 32 at the bottom.
+
+04-bomb.png
+Bombs clear a path. A lit bomb falls toward the stack, and dashed outlines mark the blocks it will clear.
+
+05-high-score.png
+Top your high score. The stats screen shows a high score of 130450 and a bar chart of five recent runs.
