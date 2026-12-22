@@ -47,7 +47,6 @@ import com.dangerfield.drop2048.libraries.ui.components.game.WellPadding
 import com.dangerfield.drop2048.libraries.ui.system.Cue
 import com.dangerfield.drop2048.libraries.ui.system.FocusRegistry
 import com.dangerfield.drop2048.libraries.ui.system.LocalCues
-import com.dangerfield.drop2048.libraries.ui.system.LocalFocusRegistry
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -136,11 +135,8 @@ private fun ReelShot(scene: ReelScene, game: GameViewModel, rehearsal: Boolean, 
         onDone()
     }
 
-    CompositionLocalProvider(
-        LocalFocusRegistry provides focus,
-        LocalControlInteractions provides arrows,
-    ) {
-        GameScreen(state = state.withoutMenus(), onAction = {})
+    CompositionLocalProvider(LocalControlInteractions provides arrows) {
+        GameScreen(state = state.withoutMenus(), onAction = {}, focusRegistry = focus)
     }
     Box(
         Modifier.fillMaxSize().drawBehind {

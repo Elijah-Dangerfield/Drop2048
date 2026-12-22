@@ -11,6 +11,7 @@ struct iOSApp: App {
     let storeBilling = IOSStoreBilling()
     let bannerViewFactory = IOSBannerViewFactory()
     private let iOSAppComponent: IosAppComponent
+    @State private var isRecordingStorePreview = false
 
     init() {
         self.iOSAppComponent = create(
@@ -29,7 +30,9 @@ struct iOSApp: App {
     var body: some Scene {
         WindowGroup {
             RootComposeView(appComponent: iOSAppComponent)
+            .statusBarHidden(isRecordingStorePreview)
             .onOpenURL { url in
+                isRecordingStorePreview = url.host == "reel"
                 // Forward URLs from custom-scheme links and Universal Links
                 // into the Kotlin DeepLinkBridge — App.kt collects from it
                 // and calls navController.handleDeepLink.

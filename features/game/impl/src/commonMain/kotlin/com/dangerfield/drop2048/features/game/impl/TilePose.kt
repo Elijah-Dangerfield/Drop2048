@@ -22,6 +22,9 @@ class TilePose {
     /** White laid over the block, 0 to 1. */
     var flash: Float = 0f
 
+    /** Light in the block's own colour around it, 0 to 1. */
+    var glow: Float = 0f
+
     /** Whether it squashes against its bottom edge rather than its middle. */
     var grounded: Boolean = false
 
@@ -33,6 +36,7 @@ class TilePose {
         degrees = 0f
         alpha = 1f
         flash = 0f
+        glow = 0f
         grounded = false
     }
 
@@ -62,7 +66,10 @@ fun TileTrack.poseAt(t: Float, into: TilePose, calm: Boolean = false) {
         if (u >= 0f && u < 1f && !(calm && beat.isExtra)) into.apply(beat, u, t)
     }
     val terminal = (beats.firstOrNull() as? TileBeat.Pop)?.terminal == true
-    if (terminal && !calm) into.scale(1f + 0.025f * sin(2f * Pi * (t - bornAt) / 250f))
+    if (terminal && !calm) {
+        into.scale(1f + 0.025f * sin(2f * Pi * (t - bornAt) / 250f))
+        into.glow = max(into.glow, 0.3f)
+    }
 }
 
 private fun TilePose.follow(move: TileMove, t: Float) {
@@ -109,6 +116,7 @@ private fun TilePose.apply(beat: TileBeat, u: Float, t: Float) {
             scale(1f + 0.05f * u)
             x += 0.035f * u * wave(t, hertz = 22f)
             whiten(0.35f * u)
+            glow = max(glow, u)
         }
 
         is TileBeat.Knock -> {
