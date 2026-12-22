@@ -1,1 +1,1 @@
-Drop matching blocks together. Make 2048 to clear a row.
+Drop blocks on matching numbers. Make 2048 to clear a row.

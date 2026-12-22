@@ -1,1 +1,1 @@
-Steer falling blocks onto matching numbers and set off a chain. Make 2048 and the whole row clears.
+Drop blocks on matching numbers to merge them. Make a 2048 and the whole row clears.
