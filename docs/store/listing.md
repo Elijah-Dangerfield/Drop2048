@@ -23,17 +23,21 @@ The app's name is set in the consoles. It is "Doublestack: Merge Block Drop" on 
 
 ## Images and video
 
-These are in `assets/ios/`. A release never uploads them.
+These are in `assets/`. A release never uploads them.
 
-| Folder | What it is | How it gets there |
+| In `assets/ios/` | What it is | How it gets there |
 |---|---|---|
 | `preview/` | App preview, 886 x 1920 | `python3 -I scripts/upload_store_media.py --upload` |
 | `screenshots/` | iPhone 6.9-inch, 1320 x 2868, in store order | Same command |
 | `header/` | Header image and loop, 3840 x 1646 | By hand, in App Store Connect |
 | `search/` | Search image and loop, 3840 x 2560 | By hand, in App Store Connect |
 
-The Google Play images go in `assets/android/` and are uploaded by hand, in Play Console.
+| In `assets/android/` | What it is | How it gets there |
+|---|---|---|
+| `feature-graphic.png` | Feature graphic, 1024 x 500 | By hand, in Play Console |
+| `screenshots/` | Phone screenshots, 1080 x 1920, in store order | By hand, in Play Console |
+| `alt-text.txt` | Alt text for each image | By hand, in Play Console |
 
-Run the command without `--upload` first. It lists what it would replace and changes nothing. It needs a version that hasn't been submitted yet, and it also removes the old 6.5-inch and iPad screenshots.
+Run the upload command without `--upload` first. It lists what it would replace and changes nothing. It needs a version that hasn't been submitted yet, and it also removes the old 6.5-inch and iPad screenshots.
 
 There is no iPad set because the app is iPhone-only. [screenshots.md](screenshots.md) says how the images and the video are made.
