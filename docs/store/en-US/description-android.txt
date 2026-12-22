@@ -1,9 +1,3 @@
-Drop a 4 on another 4 and it becomes an 8. If there's an 8 underneath, that becomes a 16, and the chain keeps going for as long as the numbers match.
+Doublestack is a falling block game where matching numbers merge. Drop a 4 on a 4 and you get an 8, and one merge can set off the next. Make a 2048 and the whole row clears. If the blocks reach the top, the run is over.
 
-Drag each block into place or tap the arrows, then flick it down. An outline shows where it will land and whether it will merge. Make a 2048 and the whole row clears. The blocks fall faster with each level, and the run ends when the stack reaches the top.
-
-Later levels add wildcards, which double the number next to them, and bombs, which clear the blocks around them. Gray stones never merge, so you have to bomb them or clear their row.
-
-There are 22 achievements to earn. You can play offline without an account, and there are block colors for color blindness and high contrast.
-
-Doublestack is free with ads. Doublestack Pro is a one-time purchase that removes them. Once per run you can watch a video to keep going after you stack out, or skip the video with Pro.
+You can play offline, and you don't need an account. It's free with ads, or you can pay once to remove them.

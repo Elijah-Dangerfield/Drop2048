@@ -1,1 +1,1 @@
-Falling, merging and clearing blocks now move smoothly instead of in steps. Buttons light up when you press them, and the 2048 glows as it forms. Stray taps no longer move the next block.
+Blocks move more smoothly when they fall, merge and clear.
