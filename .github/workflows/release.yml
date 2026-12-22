@@ -284,7 +284,7 @@ jobs:
             exit 1
           fi
 
-          listing=$(jq -en --rawfile full docs/store/en-US/description.txt --rawfile short docs/store/en-US/short-description.txt '
+          listing=$(jq -en --rawfile full docs/store/en-US/description-android.txt --rawfile short docs/store/en-US/short-description.txt '
             {fullDescription: ($full | rtrimstr("\n")), shortDescription: ($short | rtrimstr("\n"))}
             | select(.fullDescription | test("\\S") and length <= 4000)
             | select(.shortDescription | test("\\S") and length <= 80)')

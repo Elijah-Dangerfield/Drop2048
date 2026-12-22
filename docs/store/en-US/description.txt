@@ -1,7 +1,0 @@
-Drop a 2 onto another 2 and they merge into a 4. If there’s already a 4 underneath, the same drop makes an 8. How long can you keep the chain going?
-
-In Doublestack, the blocks fall faster as you play. Drag each block into place or tap the arrow buttons. Try to make 2048 before the stack reaches the top. Each 2048 clears a whole row.
-
-You can play offline without an account.
-
-Doublestack Pro is a one-time purchase that removes ads. You can continue once per game by watching a video, or skip the video with Pro.

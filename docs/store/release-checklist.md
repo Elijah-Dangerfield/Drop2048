@@ -223,7 +223,7 @@ was diagnosed from the one line it printed.
 7. `data-safety.md` re-derived against the tree as it is at that moment. C8 landed at `5244bbe`
    and was already folded in (§2.3a); the next thing that moves it is a new SDK or a new destination
    for anything the player types.
-8. Store screenshots produced (`screenshots.md` §2 for Play, §3 for why iOS is blocked).
+8. Store screenshots produced (`screenshots.md`).
 9. Tag, and let `release.yml` do the rest. It signs the AAB, renders release notes, uploads to Play
    (routing to `internal` automatically on a first release, because Play will not accept an
    automated production upload without a manually-promoted draft), creates the Sentry release and
@@ -310,8 +310,7 @@ or a file.
       Free now, two review cycles once anything is submitted.
     - **Bump the legal version**, because the launch gate re-asks for acceptance on the version and
       not on the text.
-20. **Store screenshots.** Play: the goldens are admissible but soft, see `screenshots.md` §2.
-    iOS: blocked on item 21.
+20. **Store screenshots.** iOS: made, see `screenshots.md`. Play: still the old set.
 
 ### Xcode-only, nobody else can do these
 

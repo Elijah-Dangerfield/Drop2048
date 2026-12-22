@@ -1,0 +1,1 @@
+puzzle,offline,match,tile,arcade,brain,stack,math,combine,logic,casual,combo,bomb,wild,solo,cube
