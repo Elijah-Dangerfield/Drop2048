@@ -261,9 +261,18 @@ or a file.
 6. ~~**Confirm `drop2048.app` is yours.**~~ Closed 2026-09-21 by not buying a domain. `share_footer`
    is `nightjarlabs.llc`, and `legal.termsUrl` / `legal.privacyUrl` compile to
    `https://nightjarlabs.llc/doublestack/terms` and `/privacy`.
-7. **Whether Play Games is in v1**, SPEC 15 says no and Android binds an inert seam. Saying yes
-   means a Play Games project, a second id per board, and re-answering the IARC "users interact"
-   question (`age-rating.md` §3.1).
+7. **The Play age rating.** Decide whether the leaderboard makes "users interact" a Yes
+   (`age-rating.md` §3.1).
+
+   **Play Games is set up** (2026-12-25). Google Cloud project `doublestack-nightjar`, Play Games
+   project 363734562311, one leaderboard called High Score. Things to know before changing it:
+   - The setup has its own Publish button in Play Console, under Play Games Services > Publishing.
+     Publish it at least two hours before an app release that depends on it. A published leaderboard
+     can't be deleted.
+   - There are four sign-in credentials: three Play signing keys and the upload key. With only the
+     upload key, sign-in fails for anyone who installs from Play.
+   - The support address on the Google sign-in screen has to be one the signed-in Google account
+     controls, so it uses the studio's group address.
 
 ### Accounts and credentials
 

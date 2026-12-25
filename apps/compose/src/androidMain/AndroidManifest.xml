@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
       SPEC 9's five haptic intensities go through HapticEngine.android.kt, which
@@ -114,6 +115,36 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-7008637445039253~5728891206" />
+
+        <!--
+          Google Play Games Services (D34). Both ids are string resources in
+          `res/values/play_games_ids.xml`, which is the one place to edit them.
+          The project id has to be a string resource: written inline, a long
+          number is parsed as a float and the SDK cannot read it back.
+
+          Blank ids switch the feature off, and `PlayGamesServices` is what
+          honours that. It is also why the SDK's own init provider is removed
+          below: left in, it initialises Play Games before any of our code runs,
+          blank ids or not. `PlayGamesServices.startAuthentication` calls
+          `PlayGamesSdk.initialize` itself, inside `Application.onCreate`.
+
+          SUPPRESS_GAME_PROFILE_CREATION (SDK 21.0.0+) stops Play Games asking a
+          player with no profile to create one at launch. They are asked when
+          they tap a leaderboard entry instead.
+        -->
+        <meta-data
+            android:name="com.google.android.gms.games.APP_ID"
+            android:value="@string/play_games_project_id" />
+        <meta-data
+            android:name="com.dangerfield.drop2048.PLAY_GAMES_LEADERBOARD_ID"
+            android:value="@string/play_games_leaderboard_id" />
+        <meta-data
+            android:name="com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION"
+            android:value="true" />
+        <provider
+            android:name="com.google.android.gms.games.provider.PlayGamesInitProvider"
+            android:authorities="${applicationId}.playgamesinitprovider"
+            tools:node="remove" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

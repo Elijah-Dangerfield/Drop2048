@@ -42,6 +42,7 @@ class TutorialRunner(private val config: EngineConfig = EngineConfig.Default) {
                 awaitsTap = it.await == TutorialAwait.Tapped,
                 canSkip = it.drop >= Tutorial.SkippableFromDrop,
                 target = if (it.await == TutorialAwait.Tapped) null else scriptedDrop?.target,
+                columns = allowedColumns,
             )
         }
 

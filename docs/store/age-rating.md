@@ -144,9 +144,9 @@ Play's IARC questionnaire asks whether users can interact, and the standard read
 comments, profiles and shared content. A leaderboard that displays other players' platform aliases
 is a grey area that Play Games Services apps generally do declare.
 
-**It does not bite today**, because Android has no leaderboard at all: Play Games is out of v1 and
-`NoGameServices` reports unavailable from construction (SPEC 15). So the honest Play answer right
-now is **No**.
+**It bites from the release that carries D34.** Android now has a Play Games leaderboard that
+shows other players' Play Games names beside their scores (SPEC 15), so the "No" given when
+Android had no leaderboard is out of date.
 
 **It becomes a live question the day Play Games is added.** Re-answer the questionnaire in that
 release, do not carry this one forward. On Apple the question does not arise the same way, because

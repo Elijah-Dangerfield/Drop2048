@@ -6,6 +6,97 @@ the decision, alternatives considered, and *why*. Newest first.
 
 ---
 
+## 2026-12-25 · D34. The weekly board is the main one, and Android uses Play Games
+
+**Decision:** the weekly leaderboard is the board the game points players at. The stacked-out sheet
+and the achievements screen both open it. Android gets leaderboards through Google Play Games
+Services v2, with one Play leaderboard standing in for both of the boards iOS has.
+
+**Weekly over daily.** The game has very few players, so a daily board would be empty most days. A
+week is long enough for a player to come back and beat their own entry, and it still resets often
+enough that a newcomer starts level with everyone else. All-time is still there inside the
+platform's own dashboard, one tap from the weekly view.
+
+**Play Games over our own backend.** A board of our own needs accounts or some other identity, a
+way to reject forged scores, moderation of names and a privacy story for all of it. SPEC 20 says the
+game has no accounts. Play Games already has the identity, the names and the screen, and it is what
+Game Center is on iOS, so both platforms sit behind the same `GameServices` seam.
+
+**One board on Android.** A Play leaderboard has daily, weekly and all-time views built in. Android
+sends each score once, to one board id, and "weekly" is the view it opens. Sending to two boards
+would post every score twice. Achievements are not posted to Play Games.
+
+**Blank ids mean off.** The project id and the board id live in
+`apps/compose/src/androidMain/res/values/play_games_ids.xml`. While either is blank the SDK is not
+initialised, nothing is drawn and nothing is sent. Debug builds are in that state on purpose: their
+application id ends in `.debug`, which the Play Games project has no credential for, so
+`src/androidDebug` overrides both ids with blanks. The manifest removes the SDK's own init provider
+so that this is true, and `PlayGamesServices` initialises it from `Application.onCreate` instead.
+
+**Nothing claims a score was posted.** The player may be signed out, offline or on a build with no
+ids, so the sheet offers the board and says how it works. It does not say the score is on it.
+
+---
+
+## 2026-12-25 · D33. Blocks fall faster
+
+**Decision:** `SpeedCurve.DEFAULT_MS_PER_ROW` is now `400, 370, 342, 316, 292, 270, 250, 232, 216,
+201, 187, 175, 164, 154, 145, 137, 131, 126, 122, 118, 115`. The 90 ms floor and the 2 ms step past
+level 21 are unchanged.
+
+**Why:** the owner played 0.4.0 and said the blocks fall far too slowly. Level 1 goes from 500 to
+400 ms a row, so a block crosses the board in 3.2 seconds instead of 4, and the middle levels arrive
+about two levels sooner.
+
+**This replaces an earlier call.** SPEC 5.5 records a 400 ms opening being measured and rejected in
+C1e. That was decided on the harness, which has only ever found speed to change pacing, never scores
+or how runs end. The owner's objection is to the pacing. If the game also needs to get harder,
+`blocksPerLevel` is the thing to change.
+
+**What it reaches:** new runs. A run saved under the old curve keeps it until that run ends, because
+a run carries its own config. The tutorial runs with the clock stopped, and the determinism digest
+does not include the curve. The server's copy of the default in `ConfigCatalog.kt` matches, but
+nothing was deployed, so this ships with the next app update.
+
+**The store preview stays on the old curve.** Its scenes are timed to the millisecond, and at the new
+speed the blocks reach the stack before their scripted inputs, which `ReelSceneTest` caught.
+`ReelScene` now names the 0.4.0 curve itself. Recording the preview at the new speed means retiming
+all four scenes first.
+
+**Not done:** nobody has played it yet.
+
+---
+
+## 2026-12-25 · D32. A finger carries the falling block
+
+**Decision:** while a finger is on the board, the falling block is drawn where the finger is, between
+columns. The engine still moves in whole columns, and is asked for the nearest one only when the
+finger crosses into it. `FallingBody` does the arithmetic and the pointer handler feeds it directly,
+so a finger move composes nothing and does not wait for the view model.
+
+**Why:** players on iOS said dragging lagged and jumped. The block used to wait until the finger was
+half a cell over, then slide a column in a fixed 110 ms. A three column move ran three times as fast
+as a one column step, and every touch event sent a `SteerTo` whether or not the column had changed.
+
+**What the drawing keeps to:**
+
+- It stops at the edges of the board, at the columns a tutorial drop allows, and at a column the
+  engine would refuse.
+- It is never drawn over a placed block. A carried block is held above every column it overlaps, and
+  is lifted clear before it crosses onto a higher one.
+- When the finger lifts, the block closes on its column at one cell per 120 ms, and takes 140 ms at
+  most.
+- A block with nowhere left to fall sits in its column, so locking does not move it.
+- A finger held across a landing picks the next block up from where it spawned.
+- Button steps move as they did.
+
+**Recomposition:** `GameHeader`, `TutorialLayer` and `UnlockLayer` took the whole `GameUiState`, so
+they were composed again on every gravity tick. They now take the fields they draw, and the landing
+preview is remembered. Counted with a composition tracer on the JVM, a tick went from 166 composable
+calls to 73 and a column step from 284 to 209. Frame times on a phone have not been measured.
+
+---
+
 ## 2026-12-21 · D31. The board moves on one clock
 
 **Decision:** a drop's whole resolution is worked out before it plays. `Pace.schedule` in

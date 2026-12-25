@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dangerfield.drop2048.features.settings.ControlScheme
+import com.dangerfield.drop2048.libraries.achievements.AchievementId
 import com.dangerfield.drop2048.libraries.ads.LocalBannerSurface
 import com.dangerfield.drop2048.libraries.cascade.Block
 import com.dangerfield.drop2048.libraries.cascade.BlockValue
@@ -128,6 +129,8 @@ import drop2048.libraries.resources.generated.resources.game_stacked_out
 import drop2048.libraries.resources.generated.resources.game_target_cell
 import drop2048.libraries.resources.generated.resources.game_start_body
 import drop2048.libraries.resources.generated.resources.game_stats
+import drop2048.libraries.resources.generated.resources.game_weekly_leaderboard
+import drop2048.libraries.resources.generated.resources.game_weekly_leaderboard_explainer
 import drop2048.libraries.resources.generated.resources.share_run
 import drop2048.libraries.resources.generated.resources.upsell_card_action
 import drop2048.libraries.resources.generated.resources.upsell_card_body
@@ -232,7 +235,10 @@ fun GameScreen(
                     verticalArrangement = Arrangement.spacedBy(RootGap),
                 ) {
                     GameHeader(
-                        state = state,
+                        score = state.score,
+                        best = state.best,
+                        level = state.level,
+                        levelFraction = state.levelFraction,
                         onPause = { onAction(GameAction.Pause) },
                         enabled = state.phase == GamePhase.Playing || state.phase == GamePhase.Resolving,
                     )
@@ -276,9 +282,14 @@ fun GameScreen(
                 }
             }
 
-            TutorialLayer(state = state, onAction = onAction)
+            TutorialLayer(
+                tutorial = state.tutorial,
+                phase = state.phase,
+                arrows = state.arrowsOnScreen,
+                onAction = onAction,
+            )
 
-            UnlockLayer(state = state, onAction = onAction)
+            UnlockLayer(unlocked = state.unlocked, onAction = onAction)
 
             if (state.confirmingQuit) {
                 QuitConfirmDialog(onAction = onAction)
@@ -337,11 +348,11 @@ private fun GameBackHandler(phase: GamePhase, onAction: (GameAction) -> Unit) {
  * `GameCallout`.
  */
 @Composable
-private fun BoxScope.UnlockLayer(state: GameUiState, onAction: (GameAction) -> Unit) {
-    if (state.unlocked.isEmpty()) return
+private fun BoxScope.UnlockLayer(unlocked: List<AchievementId>, onAction: (GameAction) -> Unit) {
+    if (unlocked.isEmpty()) return
 
     val label = stringResource(Res.string.achievements_unlocked)
-    val items = state.unlocked.map { id ->
+    val items = unlocked.map { id ->
         UnlockToastItem(
             glyph = AchievementCopy.glyph(id),
             label = label,
@@ -390,11 +401,15 @@ private fun QuitConfirmDialog(onAction: (GameAction) -> Unit) {
  * all, so the board is never dimmed while somebody is aiming at it.
  */
 @Composable
-private fun BoxScope.TutorialLayer(state: GameUiState, onAction: (GameAction) -> Unit) {
-    val frame = state.tutorial
-        ?.takeIf { state.phase == GamePhase.Playing || state.phase == GamePhase.Resolving }
+private fun BoxScope.TutorialLayer(
+    tutorial: TutorialFrame?,
+    phase: GamePhase,
+    arrows: Boolean,
+    onAction: (GameAction) -> Unit,
+) {
+    val frame = tutorial
+        ?.takeIf { phase == GamePhase.Playing || phase == GamePhase.Resolving }
         ?.takeIf { it.speaks }
-    val arrows = state.arrowsOnScreen
 
     FocusScrim(spotlight = frame?.let { Spotlight(it.focus.spotlightKeys(arrows)) }) {
         if (frame != null) {
@@ -652,7 +667,10 @@ private fun ColumnScope.BannerStrip(onAction: (GameAction) -> Unit) {
  */
 @Composable
 private fun GameHeader(
-    state: GameUiState,
+    score: Long,
+    best: Long,
+    level: Int,
+    levelFraction: Float,
     onPause: () -> Unit,
     enabled: Boolean,
     modifier: Modifier = Modifier,
@@ -665,7 +683,7 @@ private fun GameHeader(
         Column(modifier = Modifier.weight(1f)) {
             StatLabel(stringResource(Res.string.game_score).uppercase())
             ScoreCounter(
-                score = state.score.toInt(),
+                score = score.toInt(),
                 style = TextStyle(
                     fontFamily = FredokaFontFamily,
                     fontWeight = FontWeight.Bold,
@@ -676,7 +694,7 @@ private fun GameHeader(
                 punches = true,
             )
             BasicText(
-                text = stringResource(Res.string.game_best_score, groupThousands(state.best.toInt())),
+                text = stringResource(Res.string.game_best_score, groupThousands(best.toInt())),
                 style = TextStyle(
                     fontFamily = NunitoFontFamily,
                     fontWeight = FontWeight.SemiBold,
@@ -698,7 +716,7 @@ private fun GameHeader(
             ) {
                 StatLabel(stringResource(Res.string.game_level_label).uppercase())
                 FixedWidthDigits(
-                    text = state.level.toString(),
+                    text = level.toString(),
                     style = TextStyle(
                         fontFamily = FredokaFontFamily,
                         fontWeight = FontWeight.Bold,
@@ -707,7 +725,7 @@ private fun GameHeader(
                     ),
                 )
             }
-            LevelMeter(fraction = state.levelFraction)
+            LevelMeter(fraction = levelFraction)
         }
 
         PauseButton(
@@ -758,6 +776,7 @@ private fun StartOverlay(
 private fun MenuOptions(
     onAction: (GameAction) -> Unit,
     share: Boolean = false,
+    leaderboard: Boolean = false,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(OptionGap, Alignment.CenterHorizontally),
@@ -769,6 +788,11 @@ private fun MenuOptions(
         }
         OverlayOption(stringResource(Res.string.game_stats)) { onAction(GameAction.ShowStats) }
         OverlayOption(stringResource(Res.string.game_settings)) { onAction(GameAction.OpenSettings) }
+        if (leaderboard) {
+            OverlayOption(stringResource(Res.string.game_weekly_leaderboard)) {
+                onAction(GameAction.OpenLeaderboard)
+            }
+        }
     }
 }
 
@@ -912,7 +936,7 @@ private fun StackedOutOverlay(
     onAction: (GameAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GameOverlay(kind = OverlayKind.GameOver, modifier = modifier) {
+    GameOverlay(kind = OverlayKind.GameOver, modifier = modifier, scrollable = true) {
         OverlayHeadline(stringResource(Res.string.game_stacked_out))
         Row(horizontalArrangement = Arrangement.spacedBy(StatGap)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -970,7 +994,14 @@ private fun StackedOutOverlay(
                 onAction(GameAction.ContinueAgain)
             }
         }
-        MenuOptions(onAction = onAction, share = true)
+        MenuOptions(onAction = onAction, share = true, leaderboard = state.leaderboardOffered)
+        // D34. One quiet option among the others, so it cannot compete with
+        // Drop again or the continue, and one line the first time it appears.
+        // The line describes the board. It never says this score is on it,
+        // because a signed-out player's is not.
+        if (state.leaderboardOffered && state.leaderboardExplainer) {
+            OverlayHint(stringResource(Res.string.game_weekly_leaderboard_explainer))
+        }
         if (state.showUpsell) {
             ProUpsellCard(
                 title = stringResource(Res.string.upsell_card_title),
@@ -1057,6 +1088,7 @@ private fun OverlayHint(text: String) {
             fontWeight = FontWeight.SemiBold,
             fontSize = HintSize,
             color = GameColors.InkMuted,
+            textAlign = TextAlign.Center,
         ),
     )
 }

@@ -428,20 +428,27 @@ weighing against was already being paid.
 
 | Level | ms per row |
 |---|---|
-| 1 | 500 |
-| 2-4 | 470, 440, 410 |
-| 5-8 | 380, 350, 325, 300 |
-| 9-12 | 270, 245, 220, 200 |
-| 13-16 | 185, 170, 158, 148 |
-| 17-20 | 140, 133, 127, 122 |
-| 21+ | 118, minus 2 per level, floor 90 |
+| 1 | 400 |
+| 2-4 | 370, 342, 316 |
+| 5-8 | 292, 270, 250, 232 |
+| 9-12 | 216, 201, 187, 175 |
+| 13-16 | 164, 154, 145, 137 |
+| 17-20 | 131, 126, 122, 118 |
+| 21+ | 115, minus 2 per level, floor 90 |
+
+**This table is D33's, cut after 0.4.0.** The owner played 0.4.0 and ruled that the blocks fall too
+slowly. Level 1 went from 500 to 400, so a block crosses the eight rows in 3.2 seconds instead of 4,
+and the middle levels arrive about two levels sooner. The floor and the tail step did not move. The
+table through 0.4.0 was `500, 470, 440, 410, 380, 350, 325, 300, 270, 245, 220, 200, 185, 170, 158,
+148, 140, 133, 127, 122, 118`. The history below is about that table and the one before it, and its
+figures were measured on them.
 
 **The floor is load-bearing.** Past roughly
 level 20 speed stops being the pressure and the rising spawn floor carries the difficulty.
 Without the floor this stops being a puzzle and becomes a reflex test, which is a different and
 worse game.
 
-**Levels 1-8 were re-cut in C1c and the rest of the curve is untouched.** They were
+**Levels 1-8 were re-cut in C1c and the rest of the curve was left alone until D33.** They were
 `700, 620, 550, 490, 430, 380, 340, 300`. C3 played the shipped screen and reported the opening as
 slack; the clocked harness in 4.4 then measured it, and the diagnosis and the fix came apart:
 
@@ -470,7 +477,7 @@ deciding against a budget that reaches 720ms at the floor, so time does bite lat
 measured share of drops that miss their column doubled. It is still true that 6's drop control, not
 the curve, sets how fast a run goes.
 
-**The curve was kept at 500ms through C1e and through D21, and the pacing column is hard drop's.**
+**The curve was kept at 500ms through C1e, D21 and 0.4.0, and the pacing column is hard drop's.**
 A level-1 drop takes **0.54s** for a player who uses ▼ against **4.15s** for one who never does,
 and time to level 4 is **33s** against **223s**. C1e measured the intermediate nudge at 0.96s and
 88% of the gap; D21 returns the game to the fast end of that bracket, and no balance pass was
@@ -482,6 +489,12 @@ block for anyone who uses it. And a faster opening was measured
 the first band's acceleration from 40% to 25%. What is left of the opening's dead time belongs to a
 player who never presses ▼, which is a tutorial problem (13), not a curve problem. Full tables in
 `BUILD-PLAN.md` C1e.
+
+**D33 replaces that rejection.** It was made on measurements that found speed to be pacing and
+nothing else, which is still what they say. The owner's objection after playing 0.4.0 was to the
+pacing itself. D33's curve also opens at 400 but keeps accelerating, 42% across levels 1 to 8, where
+the rejected one slowed its climb to rejoin the old curve at level 8. It has passed the harness tests
+and has not been played. If the game also needs to get harder, `blocksPerLevel` is still the lever.
 
 ### 5.6 Undo
 
@@ -948,8 +961,8 @@ this test green. That arm is now only `MinutesPlayed`, and a new stat put on it 
 twice.
 
 **Leaderboards.** Game Center and Play Games, plus the platform's own dashboard as the in-app view.
-Two boards: all-time high score, which is the one this feature is for, and weekly high score on the
-platform's own recurring window. Sodogku shipped a Game Center implementation and then had zero
+Two boards: weekly high score on the platform's own recurring window, which is the one the game
+points players at (D34), and all-time high score. Sodogku shipped a Game Center implementation and then had zero
 production call sites for `submit` for a while; do not repeat that. The submit call site is part of
 the same chunk as the integration, and a test asserts it fires on run end.
 
@@ -973,8 +986,27 @@ build can tell a wired one from an unwired one.
 Center profile. The reporting watches the stored unlock set rather than the end of a run, which is
 what makes it survive a player who was signed out when they earned one.
 
-**Play Games is not in v1.** Android binds an inert seam, which is enough for the whole feature to
-be silent there, and the board and achievement ids do not exist in either console yet.
+**Android uses Google Play Games Services v2** (D34), through `PlayGamesServices`. One Play
+leaderboard has daily, weekly and all-time views of the same scores, so Android has one board id and
+sends each score once. Opening the weekly board opens that board's weekly view. The project id and
+the board id live in `apps/compose/src/androidMain/res/values/play_games_ids.xml`. While either is
+blank the SDK is not initialised and Android has no leaderboards at all, which is the state debug
+builds ship in. Sign-in is the platform's
+own and automatic. A player with no Play Games profile is not prompted at launch
+(`SUPPRESS_GAME_PROFILE_CREATION`), only when they tap a leaderboard entry. Achievements are not
+posted to Play Games.
+
+**The weekly board is the main one** (D34). It is the board every entry point opens, on both
+platforms. All-time stays available inside the platform's own dashboard.
+
+**There are two entry points**, both drawn only while `Leaderboards.isOfferable` is true: the row on
+the achievements screen, and a quiet "Weekly leaderboard" option on the stacked-out sheet beside
+Share, Stats and Settings. The sheet shows it only for a run that could post a score, so never for
+the tutorial, a debug run or a reel. The first sheet that offers it also carries one line, "Scores
+reset every week, so everyone starts even.", shown once per install (`AppData.leaderboardExplained`).
+The sheet that carries the Pro card has neither, because it is already as tall as a short phone.
+The stacked-out sheet scrolls when large text or landscape leaves it too little room. Nothing on the sheet says the score was
+posted, because a signed-out player's was not.
 
 ## 16. Accessibility
 

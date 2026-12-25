@@ -292,6 +292,7 @@ class GameViewModel(
             GameAction.ContinueAgain -> action.continueAgain()
             is GameAction.ContinueTick -> action.continueTick(action.secondsLeft)
             GameAction.OpenPro -> action.openPro()
+            GameAction.OpenLeaderboard -> action.openLeaderboard()
             GameAction.OpenProFromContinue -> action.openProFromContinue()
             is GameAction.BannerFilled -> action.bannerFilled(action.filled)
         }
@@ -1130,6 +1131,12 @@ class GameViewModel(
         // recomposition". Resolved before the update because the ads-seen half
         // of the answer is on disk.
         val card = paywall.claimStackedOutCard()
+        // D34's way into the weekly board. Only for a run that could post a
+        // score, and not on the sheet that carries the Pro card: that sheet is
+        // already as tall as a short phone, and one more line pushes the card's
+        // own button off the bottom of it.
+        val board = recordable && !card && !tutorial.isRunning && leaderboards.isOfferable.value
+        val explain = board && claimLeaderboardExplainer()
 
         updateState {
             it.published(best = best, bannerAllowed = bannerAllowance()).copy(
@@ -1141,9 +1148,40 @@ class GameViewModel(
                 continueSecondsLeft = 0,
                 continueAvailable = mayOfferSecondContinue(),
                 showUpsell = card,
+                leaderboardOffered = board,
+                leaderboardExplainer = explain,
             )
         }
         bestBeforeRun = best
+    }
+
+    /**
+     * Whether this sheet is the one that explains the weekly board (D34).
+     *
+     * Once per install, on the first sheet that can offer the board, and written
+     * before the sheet is drawn so a second run cannot show it again. A cache
+     * that cannot be read or written answers false: a line that might come back
+     * every run is worse than one a player never sees.
+     */
+    private suspend fun claimLeaderboardExplainer(): Boolean = Catching {
+        if (appCache.get().leaderboardExplained) {
+            false
+        } else {
+            appCache.update { it.copy(leaderboardExplained = true) }
+            true
+        }
+    }.logOnFailure { "Could not persist the leaderboard explainer marker" }.getOrDefault(false)
+
+    /**
+     * The stacked-out sheet's way into the weekly board (D34).
+     *
+     * Opens the platform's own screen and says nothing about this run's score.
+     * The player may be signed out, in which case the platform asks them to sign
+     * in first and the score was never sent.
+     */
+    private fun GameAction.openLeaderboard() {
+        leaderboards.openDashboard(Leaderboard.WeeklyScore)
+        logger.logEvent("leaderboard.opened", "surface" to "stacked_out")
     }
 
     /**
@@ -2045,6 +2083,17 @@ data class GameUiState(
     val showUpsell: Boolean = false,
 
     /**
+     * Whether the stacked-out sheet carries the "Weekly leaderboard" option
+     * (D34). Decided when the run ends: true only for a run that could post a
+     * score, on a device where `Leaderboards.isOfferable` held at that moment,
+     * and never on the sheet that carries the Pro card.
+     */
+    val leaderboardOffered: Boolean = false,
+
+    /** The one-time line under that option saying the board resets weekly. */
+    val leaderboardExplainer: Boolean = false,
+
+    /**
      * Whether the continue offer carries a Pro line beside "No thanks"
      * (`PaywallTrigger.Continue`, D28). False for a Pro player and with
      * `pro.upsell.enabled` off, so the control is absent rather than dead.
@@ -2204,6 +2253,9 @@ sealed interface GameAction {
 
     /** The upsell card was tapped (SPEC 12). Opens the paywall; buys nothing. */
     data object OpenPro : GameAction
+
+    /** "Weekly leaderboard" on the stacked-out sheet was tapped (D34). */
+    data object OpenLeaderboard : GameAction
 
     /**
      * The Pro line on the continue offer was tapped

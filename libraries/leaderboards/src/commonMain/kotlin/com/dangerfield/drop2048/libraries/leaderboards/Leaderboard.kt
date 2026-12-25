@@ -9,7 +9,8 @@ package com.dangerfield.drop2048.libraries.leaderboards
  * "could this be a leaderboard" but "would a stranger's name be next to yours on
  * it in week one".
  *
- * - **[AllTimeScore]** is the headline and the board that matters. It was
+ * - **[AllTimeScore]** was the headline until D34 made [WeeklyScore] the board
+ *   every entry point opens. It is still kept and still one tap away. It was
  *   Endless-only while a second mode existed (D19), because a Daily score was
  *   set on a seed everybody else also played and is not the same quantity. D27
  *   removed the mode; every finished run lands here now.
@@ -53,9 +54,12 @@ package com.dangerfield.drop2048.libraries.leaderboards
  * silently, which is the same thing that happens when a player is signed out and
  * is exactly what the fail-open design in [Leaderboards] is for.
  *
- * [id] is the Game Center id. Play Games is not in v1, and when it is its console
- * mints its own ids; that arrives as a second property here and a resolver, not
- * as a different interface.
+ * [id] is the Game Center id. Play Games mints its own and needs only one: a
+ * Play leaderboard carries daily, weekly and all-time views of the same
+ * submissions, so Android files both of these under a single board id and sends
+ * each score once (D34). That id is not a constant here because the Play Games
+ * project id beside it has to be an Android string resource; both live in
+ * `apps/compose/src/androidMain/res/values/play_games_ids.xml`.
  */
 enum class Leaderboard(val id: String, val recurring: Boolean) {
 

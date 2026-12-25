@@ -392,6 +392,15 @@ against a known next block would give the tail past 1024 an honest ceiling.
 
 ## Later
 
+### Measure dragging on a real iPhone
+
+0.5.0 made the block follow the finger, after players called dragging on iOS laggy (owner,
+2026-12-24). Nobody has timed it on a phone. Use a release build and Instruments, on a 60 Hz and a
+120 Hz iPhone.
+
+**Done when** the build holds the phone's frame rate through a slow drag, a fast swipe and a long
+chain.
+
 ### Zen mode is nearly free
 
 SPEC 2 cut it. It is a one-line engine change (never tick) plus a Pro gate, and Pro exists now —

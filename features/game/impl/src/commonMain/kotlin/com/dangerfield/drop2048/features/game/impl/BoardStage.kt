@@ -21,6 +21,10 @@ import com.dangerfield.drop2048.libraries.cascade.Cell
 import com.dangerfield.drop2048.libraries.cascade.Direction
 import com.dangerfield.drop2048.libraries.ui.system.LocalReduceMotion
 import kotlinx.coroutines.flow.first
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The one clock the board is drawn from.
@@ -57,13 +61,29 @@ internal class BoardStage(val calm: Boolean, private val still: Boolean) {
         val aim = Aim(
             drop = state.dropIndex,
             cell = block.cell,
-            room = state.board.roomBelow(block.cell),
+            lanes = state.board.lanes(block.cell.row, state.tutorial?.columns),
             fallMillis = state.fallMillis.takeUnless { still },
             dropping = state.hardDropping,
         )
         val launched = falling.follow(aim, animate = !still)
         if (launched && !calm && !still) streaks += Streak(block.block, falling.launch)
         if (falling.isMoving) awake = true
+    }
+
+    fun grab(fingerX: Float, cellWidth: Float) {
+        falling.grab(fingerX, cellWidth)
+        awake = true
+    }
+
+    /** Returns the column to send the engine, when the finger has crossed into a new one. */
+    fun dragTo(fingerX: Float): Int? {
+        awake = true
+        return falling.dragTo(fingerX)
+    }
+
+    fun release() {
+        falling.release()
+        awake = true
     }
 
     suspend fun run() {
@@ -119,9 +139,61 @@ internal class Performance(val motion: BoardMotion, from: Float, private val spe
 internal data class Aim(
     val drop: Int,
     val cell: Cell,
-    val room: Int,
+    val lanes: Lanes,
     val fallMillis: Int?,
     val dropping: Boolean,
+) {
+    val room: Int get() = lanes.rooms[cell.col].coerceAtLeast(0)
+}
+
+/**
+ * The space around the falling block: how many empty cells are under [row] in
+ * each column, or [Shut] where the engine would refuse the block, and the columns
+ * a guided drop keeps it to.
+ *
+ * A block drawn between two columns is over both, so the questions here are
+ * asked of a position and not of a cell.
+ */
+internal data class Lanes(val row: Int, val rooms: List<Int>, val allowed: IntRange) {
+
+    /** The columns the engine will take the block to from [col], one step at a time. */
+    fun reach(col: Int): IntRange = around(col) { rooms[it] != Shut }
+
+    /** The columns around [col] that are empty as far down as a block drawn at [y] reaches. */
+    fun clear(col: Int, y: Float): IntRange {
+        val bottom = ceil(y - Edge).toInt()
+        return around(col) { floorOf(it) >= bottom }
+    }
+
+    /** The lowest row a block can be drawn in anywhere from [from] to [to] without overlapping a placed one. */
+    fun floorBetween(from: Float, to: Float): Int {
+        val first = floor(min(from, to) + Edge).toInt().coerceIn(rooms.indices)
+        val last = ceil(max(from, to) - Edge).toInt().coerceIn(rooms.indices)
+        return (first..last).minOf(::floorOf)
+    }
+
+    private fun floorOf(col: Int): Int = row + rooms[col]
+
+    private inline fun around(col: Int, open: (Int) -> Boolean): IntRange {
+        var first = col
+        while (first - 1 in allowed && first > 0 && open(first - 1)) first--
+        var last = col
+        while (last + 1 in allowed && last < rooms.lastIndex && open(last + 1)) last++
+        return first..last
+    }
+
+    companion object {
+        const val Shut = -1
+
+        /** A block this close to a column line is on it. */
+        private const val Edge = 0.001f
+    }
+}
+
+private fun Board.lanes(row: Int, allowed: IntRange?): Lanes = Lanes(
+    row = row,
+    rooms = List(cols) { col -> if (isEmpty(Cell(col, row))) roomBelow(Cell(col, row)) else Lanes.Shut },
+    allowed = allowed ?: (0 until cols),
 )
 
 private fun Board.roomBelow(cell: Cell): Int {

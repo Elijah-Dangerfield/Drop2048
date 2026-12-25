@@ -189,6 +189,7 @@ class TutorialTest : CoroutineTest() {
     @Test
     fun steering_isClampedToTheScriptedColumns() = runUnitTest {
         playing(teach = true, pressPlay = false) {
+            assertEquals(2..4, state.tutorial?.columns, "the board is told, so it stops the block where the engine will")
             act(GameAction.SteerTo(0))
             assertEquals(2, state.falling?.cell?.col, "drop one allows columns 2..4")
 
@@ -196,6 +197,7 @@ class TutorialTest : CoroutineTest() {
             waitOutResolution()
             act(GameAction.TutorialAdvance)
 
+            assertEquals(1..2, state.tutorial?.columns)
             act(GameAction.SteerTo(4))
             assertEquals(2, state.falling?.cell?.col, "drop two allows columns 1..2")
 

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -105,6 +107,10 @@ enum class OverlayKind(internal val scrim: Color) {
  *   paused state wants and what the other two must not have.
  * @param onTapLabel what [onTap] does, for the screen reader. The scrim is an
  *   unlabelled full-board control without it.
+ * @param scrollable lets [content] scroll when it is taller than the board. The
+ *   stacked-out sheet needs it: with large text, or in landscape, its options
+ *   do not all fit, and without this the ones at the bottom are clipped where
+ *   nobody can reach them. Content that fits stays centred and does not move.
  */
 @Composable
 fun GameOverlay(
@@ -113,6 +119,7 @@ fun GameOverlay(
     onTap: (() -> Unit)? = null,
     onTapLabel: String? = null,
     behind: (@Composable () -> Unit)? = null,
+    scrollable: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(BoardRadius)
@@ -133,6 +140,7 @@ fun GameOverlay(
             verticalArrangement = Arrangement.spacedBy(OverlayGap, Alignment.CenterVertically),
             modifier = Modifier
                 .fillMaxSize()
+                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .padding(OverlayPadding),
             content = content,
         )

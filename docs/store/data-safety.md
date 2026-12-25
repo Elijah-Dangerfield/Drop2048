@@ -308,7 +308,7 @@ Product Interaction row now cover a good deal more, which is what those rows are
 - We never read the Game Center player id, alias or display name. The only trace on our side is
   `leaderboard.submitted` with `board` and `value`, and `leaderboard.achievement_reported` with an
   achievement name. Neither carries an identity.
-- On Android there is no path at all: `NoGameServices` reports unavailable from construction.
+- Android goes through Google Play Games instead, which is §2.12.
 - **`iosApp.entitlements` now asks for Game Center and no longer asks for Sign in with Apple**
   (C13a, §8.4). That is a file edit, not a build: nobody on this machine can open Xcode
   (`OWNER-TODO.md`'s first blocking item), so the entitlement is **unproven** until someone
@@ -316,6 +316,25 @@ Product Interaction row now cover a good deal more, which is what those rows are
   is wrong, authentication fails and every submission is silently refused, which is
   indistinguishable from a signed-out player and is what the fail-open design is for.
 - What this does to the Apple label is the one open question in §7.4.
+
+### 2.12 Google Play Games, Android only
+
+- `PlayGamesServices` (D34) sends one number per finished run, the score, to one Play leaderboard.
+  It goes to Google under the player's Play Games profile, and only when they are signed in to
+  Play Games. Other players can see it next to their Play Games name, subject to their own Play
+  Games settings.
+- No achievements are sent on Android.
+- We never read the player's Play Games id or display name. The code asks the SDK three things:
+  whether the player is signed in, to accept a score, and to show Google's own leaderboard screen.
+  The only trace on our side is `leaderboard.submitted` with `board` and `value`. Failures log a
+  fixed message and the exception type, never the SDK's own text (`PlayGamesServices.note`).
+- The Play Games SDK is Google's code inside the app and collects its own usage and diagnostic
+  data for Google. That, and the Play Games identity the score is filed under, is why the form in
+  §4 carries a **User IDs** row.
+- Sign-in is Google's and automatic. `SUPPRESS_GAME_PROFILE_CREATION` is set, so a player with no
+  Play Games profile is never asked to create one at launch. The game plays the same signed out.
+- Debug builds (`.debug` application id) ship blank ids and never initialise the SDK.
+- `legal/privacy.md` describes this under "Game Center (iOS) and Google Play Games (Android)".
 
 ---
 
@@ -346,6 +365,7 @@ defensible **Yes** here, unlike in the sibling project.
 | Data type | Collected | Shared | Ephemeral | Required/optional | Purposes | Why, and what makes it true |
 |---|---|---|---|---|---|---|
 | **Device or other IDs**, install id | Yes | No | No | Required | App functionality, Analytics | Random UUID from `CachedInstallIdProvider`, sent as `X-Install-Id`, as the `install_id` OTLP attribute and as a Sentry tag. Required because there is no in-app switch that turns it off; the only control is "Delete local data", which rotates it rather than disabling it. |
+| **Personal info → User IDs** | Yes | No | No | Optional | App functionality | The Play Games profile a score is filed under (§2.12). Collected by Google's Play Games SDK, not read or stored by our code. Optional because the game plays the same signed out. Added 2026-12-25. |
 | **Location**, approximate location | Yes | **Yes** | No | Required | Advertising or marketing, Analytics | Not ours and not a permission: AdMob derives it from the IP (§2.9). Shared for the same reason the advertising id is, AdMob is a third party rather than a processor. Added 2026-09-21. |
 | **Device or other IDs**, advertising id | Yes | **Yes** | No | Required | Advertising or marketing, Analytics | Collected by `play-services-ads`, not by our code (`AdMobAdNetwork.kt`). Shared because AdMob is a third party, not a processor acting on our behalf. |
 | **App activity → App interactions** | Yes | No | No | Required | Analytics, App functionality | The events in §2.3: run starts and ends, per-drop samples, tutorial steps, ad and paywall funnels, launch gates. |

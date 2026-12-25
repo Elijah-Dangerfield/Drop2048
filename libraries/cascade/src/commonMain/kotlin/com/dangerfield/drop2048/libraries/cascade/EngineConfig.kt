@@ -172,6 +172,10 @@ data class SpecialRate(
  * this one. What moved is the dead time — a player who does not use the drop
  * control waited 4.8s a drop at level 1 and now waits 3.5s. Everything from
  * level 9 on is untouched, because the complaint was about the opening.
+ *
+ * The whole curve was re-cut again in D33, after 0.4.0, on the owner's call that
+ * blocks fall too slowly: level 1 went from 500 to 400 and the middle levels
+ * arrive about two levels sooner. [floorMs] and [tailStepMs] did not move.
  */
 @Serializable
 data class SpeedCurve(
@@ -193,13 +197,13 @@ data class SpeedCurve(
 
     companion object {
         val DEFAULT_MS_PER_ROW = listOf(
-            500,
-            470, 440, 410,
-            380, 350, 325, 300,
-            270, 245, 220, 200,
-            185, 170, 158, 148,
-            140, 133, 127, 122,
-            118,
+            400,
+            370, 342, 316,
+            292, 270, 250, 232,
+            216, 201, 187, 175,
+            164, 154, 145, 137,
+            131, 126, 122, 118,
+            115,
         )
         const val DEFAULT_TAIL_STEP = 2
         const val DEFAULT_FLOOR = 90

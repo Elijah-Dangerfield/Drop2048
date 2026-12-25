@@ -5,6 +5,7 @@ import com.dangerfield.drop2048.libraries.core.logOnFailure
 import com.dangerfield.drop2048.libraries.core.logging.KLog
 import com.dangerfield.drop2048.libraries.leaderboards.GameServices
 import com.dangerfield.drop2048.libraries.leaderboards.GameServicesStatus
+import com.dangerfield.drop2048.libraries.leaderboards.Leaderboard
 import com.dangerfield.drop2048.libraries.leaderboards.SubmitResult
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.coroutines.Dispatchers
@@ -111,7 +112,8 @@ class GameCenterServices : GameServices {
         }
     }
 
-    override suspend fun submit(leaderboardId: String, value: Long): SubmitResult {
+    override suspend fun submit(board: Leaderboard, value: Long): SubmitResult {
+        val leaderboardId = board.id
         val player = GKLocalPlayer.local
         if (!player.authenticated) return SubmitResult.NotAuthenticated
 
@@ -167,9 +169,9 @@ class GameCenterServices : GameServices {
             .getOrDefault(SubmitResult.Failed)
     }
 
-    override suspend fun presentDashboard(leaderboardId: String?) {
+    override suspend fun presentDashboard(board: Leaderboard?) {
         withContext(Dispatchers.Main) {
-            Catching { present(leaderboardId) }
+            Catching { present(board?.id) }
                 .logOnFailure { "Could not present Game Center" }
         }
     }

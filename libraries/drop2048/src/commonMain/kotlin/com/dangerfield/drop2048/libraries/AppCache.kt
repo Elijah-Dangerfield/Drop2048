@@ -159,6 +159,13 @@ data class AppData(
      * run it ever played.
      */
     val hasCompletedARun: Boolean = false,
+
+    /**
+     * Whether the stacked-out sheet has shown its one line about the weekly
+     * leaderboard resetting (D34). Set the first time the line is drawn and
+     * never cleared, so it is said once per install.
+     */
+    val leaderboardExplained: Boolean = false,
 ) {
     /**
      * Get the visit count for a screen by its tracking key.

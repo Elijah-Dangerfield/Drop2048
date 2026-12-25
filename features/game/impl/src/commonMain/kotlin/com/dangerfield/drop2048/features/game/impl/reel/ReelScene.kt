@@ -10,6 +10,7 @@ import com.dangerfield.drop2048.libraries.cascade.EngineConfig
 import com.dangerfield.drop2048.libraries.cascade.FallingBlock
 import com.dangerfield.drop2048.libraries.cascade.GameState
 import com.dangerfield.drop2048.libraries.cascade.Rng
+import com.dangerfield.drop2048.libraries.cascade.SpeedCurve
 import com.dangerfield.drop2048.libraries.cascade.blockOf
 import com.dangerfield.drop2048.libraries.ui.components.game.ControlDirection
 import kotlinx.coroutines.coroutineScope
@@ -46,7 +47,7 @@ internal class ReelScene(
         val board = readBoard(board)
         return StartedRun(
             state = GameState(
-                config = EngineConfig.Default,
+                config = EngineConfig.Default.copy(speed = StoryboardSpeed),
                 board = board,
                 falling = FallingBlock(block, Cell(col, 0)),
                 score = score,
@@ -95,6 +96,24 @@ internal class ReelScene(
         const val PressLeadMillis = 20
     }
 }
+
+/**
+ * The fall speed every time below was worked out against, which is the one 0.4.0
+ * shipped with. D33 made the game faster, and at that speed these blocks reach
+ * the stack before their inputs do. The scenes need retiming before the reel can
+ * be recorded at the speed players now get.
+ */
+private val StoryboardSpeed = SpeedCurve(
+    msPerRow = listOf(
+        500,
+        470, 440, 410,
+        380, 350, 325, 300,
+        270, 245, 220, 200,
+        185, 170, 158, 148,
+        140, 133, 127, 122,
+        118,
+    ),
+)
 
 /** @param button the arrow that is seen going down, or null for a drag. */
 internal data class ReelInput(val at: Int, val action: GameAction, val button: ControlDirection? = null)

@@ -52,11 +52,10 @@ ever been rendered on iOS** — the screenshot harness is Robolectric, so all 26
 
 The game is playable, persisted, and now looks like the handoff. Nobody but an agent has played it.
 
-1. **The 500ms opening.** Three candidate curves produced outcomes identical to the digit, so the
-   change is measurably risk-free — and no human has felt it. With ▼ now a hard drop (D21), level 4
-   arrives in about 33 seconds rather than 223 for a player who never touches it.
-2. **Does drag steering read as locked to the finger?** It is absolute-from-grab-point per the
-   handoff. The flick thresholds (30dp, 450ms) are unvalidated guesses.
+1. **The 400 ms opening** (D33). You asked for faster blocks after playing 0.4.0. Say whether 0.5.0
+   is fast enough.
+2. **Does dragging feel right?** The block now follows the finger (D32). The settle speed and the
+   flick thresholds (30dp, 450ms) are guesses.
 3. **Is the re-paced cascade right?** C3a found it was far too fast to read — the chain callout
    held for three frames and the 2048 existed for 400ms before its own burst erased it. It is now
    paced per step kind. Measured as readable; not yet judged as *good*.
@@ -323,7 +322,7 @@ platform icon set if it reads better natively.
 | **App Store Connect + Play Console apps** | C9, C10 | Bundle IDs and signing. Leaderboards are configured store-side before any code can submit. |
 | **Game Center leaderboard IDs** | C9 | **Exact ids, already in code:** `com.dangerfield.drop2048.leaderboard.score_alltime` (classic, all-time) and `com.dangerfield.drop2048.leaderboard.score_weekly` (**recurring, weekly**). The Daily board was cut (D24), so do not create a third. Until these exist every submission fails silently, exactly like a signed-out player's. The Game Center capability is already enabled on the iOS target (`iosApp.entitlements`). |
 | **Game Center achievement IDs** | C9 | All 22, derived from `AchievementId` and typed by hand into App Store Connect. Each is one-step (100% in a single report) and hidden = no. **Changing an id after a player has earned it orphans that badge on their profile**, which is why `PlatformAchievementIdTest` pins the format. The full list: `com.dangerfield.drop2048.achievement.FirstMerge`<br>`com.dangerfield.drop2048.achievement.SixtyFour`<br>`com.dangerfield.drop2048.achievement.FirstBurst`<br>`com.dangerfield.drop2048.achievement.ChainOfFive`<br>`com.dangerfield.drop2048.achievement.ChainOfTen`<br>`com.dangerfield.drop2048.achievement.DoubleBurst`<br>`com.dangerfield.drop2048.achievement.LevelTwenty`<br>`com.dangerfield.drop2048.achievement.FiveHundredBlocks`<br>`com.dangerfield.drop2048.achievement.OnTheBrink`<br>`com.dangerfield.drop2048.achievement.CleanSweep`<br>`com.dangerfield.drop2048.achievement.StoneCold`<br>`com.dangerfield.drop2048.achievement.WildFinish`<br>`com.dangerfield.drop2048.achievement.FirstFigures`<br>`com.dangerfield.drop2048.achievement.SolidRun`<br>`com.dangerfield.drop2048.achievement.SharpRun`<br>`com.dangerfield.drop2048.achievement.BigRun`<br>`com.dangerfield.drop2048.achievement.MonsterRun`<br>`com.dangerfield.drop2048.achievement.OneHour`<br>`com.dangerfield.drop2048.achievement.FiveHours`<br>`com.dangerfield.drop2048.achievement.TenHours`<br>`com.dangerfield.drop2048.achievement.TwentyFiveHours`<br>`com.dangerfield.drop2048.achievement.FiftyHours` |
-| **Decide whether Play Games is in v1** | C9 | SPEC 15 names it; C9 shipped an inert Android seam. Yes means a Play Games Services project, a second id per board, and replacing `NoGameServices`. |
+| **Play age rating: do players interact?** | D34 | Android now shows other players' Play Games names beside their scores, and the Play age rating form still says players can't interact. Decide whether to change it to Yes (`age-rating.md` 3.1). |
 | **Badge art** | C9 | The 24 achievement glyphs are placeholder emoji, and the locked treatment (35% alpha) reads weakly on colour emoji. |
 | **Confirm `drop2048.app`** | C9 | Now only in the share footer (`share_footer`). The `legal.*` defaults moved to the live Pages URLs on 2026-09-16. If the domain is not yours, change `share_footer`; if it is, pointing the legal keys at it is a config push, not a release. |
 | **AdMob account, app + unit IDs** | C10 | Test IDs work until then. |

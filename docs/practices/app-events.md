@@ -93,6 +93,7 @@ event, because it looks like coverage on a dashboard that will never have data.
 | `tutorial.started` / `tutorial.step_reached` / `tutorial.skipped` / `tutorial.completed` | `drop` (all but `started`) | SPEC 13's guided run, in `GameViewModel`. `step_reached` also fires on arrival at lesson one — without it, a player who quit on the first beat and one who never opened the app are the same row |
 | `engine.fault` | `fault` | The engine reporting a bug in itself (SPEC 18.1, 18.14). Should be zero; if it is not, that is the finding |
 | `leaderboard.submitted` | `board`, `value` | A value the platform **accepted**, in `RealLeaderboards.send`. Deliberately not fired on a refusal: signed out, restricted and offline are the normal state for most players, and an event on every one of them would drown the one that means something. Zero of these on iOS while `run.end` climbs is the shape of the bug this chunk exists to prevent |
+| `leaderboard.opened` | `surface` (`stacked_out`) | "Weekly leaderboard" tapped on the stacked-out sheet (D34), in `GameViewModel.openLeaderboard`. The player's intent, recorded whether or not the platform then showed anything: a signed-out player gets a sign-in prompt first |
 
 ## The two decision-time instruments
 
