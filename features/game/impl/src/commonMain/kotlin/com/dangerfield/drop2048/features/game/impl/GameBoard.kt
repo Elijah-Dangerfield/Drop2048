@@ -60,7 +60,6 @@ import com.dangerfield.drop2048.system.thenIf
 import com.dangerfield.drop2048.system.thenIfNotNull
 import kotlin.math.abs
 import kotlin.math.round
-import kotlin.math.roundToInt
 
 /**
  * The well, the stack, the landing preview, the block in flight and the callout
@@ -151,7 +150,7 @@ fun GameBoard(
                             .size(width = pitch * cols, height = pitch * rows)
                             .steering(
                                 enabled = steerable,
-                                startCol = state.falling?.cell?.col ?: 0,
+                                stage = stage,
                                 cellWidthPx = pitchPx,
                                 onSteerTo = onSteerTo,
                                 onFlickDown = onFlickDown,
@@ -201,7 +200,10 @@ fun GameBoard(
 
                         state.ghost?.let { landing ->
                             state.falling?.let { falling ->
-                                landingPreview(state.board, falling.block, landing).forEach { ghost ->
+                                val preview = remember(state.board, falling.block, landing) {
+                                    landingPreview(state.board, falling.block, landing)
+                                }
+                                preview.forEach { ghost ->
                                     key(ghost.cell) {
                                         Ghost(
                                             ghost = ghost,
@@ -341,20 +343,23 @@ private fun Blocks(
  *
  * **Absolute from the grab point**, which is the line the handoff singles out as
  * what makes the control feel locked to the finger: the pointer's x and the
- * block's column are recorded on the way down, and every move asks for
- * `startCol + round(dx / cellWidth)`. Nothing accumulates, so a drag out and back
- * returns the block exactly where it started.
+ * block's column are recorded on the way down, and the block is drawn at
+ * `startCol + dx / cellWidth` from then on. Nothing accumulates, so a drag out and
+ * back returns the block exactly where it started.
+ *
+ * The finger goes straight to [BoardStage], which moves the drawn block in the
+ * layer it is already drawn in. Nothing here is composed again for a move, and
+ * [onSteerTo] is only called when the finger crosses into another column (D32).
  *
  * The whole gesture is watched in [PointerEventPass.Initial] and **never
  * consumed**. The board has no other gesture to compete with, and consuming would
  * take the pointer away from anything a later chunk puts on top of it — a coach
  * mark in C5, a debug overlay in C12.
  *
- * [startCol] is captured through [rememberUpdatedState] rather than keyed into
- * `pointerInput`. Keying on it would tear down and rebuild the gesture detector
- * every time the block moved a column, which is once per drag step: the pointer
- * would be dropped mid-drag and the next move would be measured from a grab point
- * that no longer exists.
+ * [enabled] is read through [rememberUpdatedState] rather than keyed into
+ * `pointerInput`. It goes false for every landing, and keying on it would tear the
+ * gesture detector down each time: a finger held across a landing would be
+ * dropped, and nothing short of lifting it would steer the next block.
  *
  * ### The flick is measured from the turn, not from the touch
  *
@@ -376,43 +381,53 @@ private fun Blocks(
 @Composable
 private fun Modifier.steering(
     enabled: Boolean,
-    startCol: Int,
+    stage: BoardStage,
     cellWidthPx: Float,
     onSteerTo: (Int) -> Unit,
     onFlickDown: () -> Unit,
 ): Modifier {
-    val column = rememberUpdatedState(startCol)
+    val live = rememberUpdatedState(enabled)
     val steer = rememberUpdatedState(onSteerTo)
     val flick = rememberUpdatedState(onFlickDown)
     val flickDistance = with(LocalDensity.current) { FlickDistance.toPx() }
 
-    return this.pointerInput(enabled, cellWidthPx) {
-        if (!enabled) return@pointerInput
+    return this.pointerInput(stage, cellWidthPx) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            val grabbedAt = down.position
-            val grabbedCol = column.value
             var last = down.position
             var lastAt = down.uptimeMillis
             var turn = down.position
             var turnAt = down.uptimeMillis
+            var holding = false
 
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
-                last = pointer.position
-                lastAt = pointer.uptimeMillis
-                if (last.y <= turn.y) {
-                    turn = last
-                    turnAt = lastAt
+            fun hold(wanted: Boolean) {
+                if (wanted == holding) return
+                holding = wanted
+                if (wanted) stage.grab(last.x, cellWidthPx) else stage.release()
+            }
+
+            try {
+                hold(live.value)
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
+                    last = pointer.position
+                    lastAt = pointer.uptimeMillis
+                    if (last.y <= turn.y) {
+                        turn = last
+                        turnAt = lastAt
+                    }
+                    if (!pointer.pressed) break
+                    hold(live.value)
+                    if (holding) stage.dragTo(last.x)?.let { steer.value(it) }
                 }
-                if (!pointer.pressed) break
-                steer.value(grabbedCol + ((last.x - grabbedAt.x) / cellWidthPx).roundToInt())
+            } finally {
+                hold(false)
             }
 
             val dx = last.x - turn.x
             val dy = last.y - turn.y
-            if (dy > flickDistance && dy > abs(dx) && lastAt - turnAt < FlickWindowMillis) flick.value()
+            if (live.value && dy > flickDistance && dy > abs(dx) && lastAt - turnAt < FlickWindowMillis) flick.value()
         }
     }
 }

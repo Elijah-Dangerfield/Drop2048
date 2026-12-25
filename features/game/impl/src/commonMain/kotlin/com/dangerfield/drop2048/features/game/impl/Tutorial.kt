@@ -146,6 +146,9 @@ data class TutorialFrame(
      * so the player is shown where "anywhere else" is not.
      */
     val target: Cell? = null,
+
+    /** The columns this drop keeps the block to, so the board can stop it where the engine will. */
+    val columns: IntRange? = null,
 )
 
 /**
