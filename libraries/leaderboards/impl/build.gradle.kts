@@ -28,6 +28,12 @@ kotlin {
             implementation(projects.libraries.config)
         }
 
+        androidMain.dependencies {
+            implementation(libs.google.play.services.games)
+            // ActivityProvider: Play Games builds its clients from an Activity.
+            implementation(projects.libraries.drop2048)
+        }
+
         commonTest.dependencies {
             implementation(projects.libraries.leaderboards)
             // RealLeaderboards implements AutoInit, so the supertype has to be

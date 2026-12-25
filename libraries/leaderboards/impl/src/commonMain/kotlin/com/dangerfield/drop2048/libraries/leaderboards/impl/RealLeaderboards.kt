@@ -132,19 +132,19 @@ class RealLeaderboards(
     }
 
     override fun submit(board: Leaderboard, value: Long) {
-        if (!featureEnabled()) return
+        if (!featureEnabled() || !services.keeps(board)) return
         appScope.launch { record(board, value) }
     }
 
     override fun reportUnlocked(achievementNames: Set<String>) {
-        if (!featureEnabled()) return
+        if (!featureEnabled() || !services.reportsAchievements) return
         appScope.launch { recordUnlocked(achievementNames) }
     }
 
     override fun openDashboard(board: Leaderboard?) {
         if (!featureEnabled()) return
         appScope.launch {
-            Catching { services.presentDashboard(board?.id) }
+            Catching { services.presentDashboard(board) }
                 .logOnFailure { "Could not present the leaderboard dashboard" }
         }
     }
@@ -202,7 +202,7 @@ class RealLeaderboards(
      * only until the first acceptance.
      */
     private suspend fun send(board: Leaderboard, value: Long) {
-        val result = Catching { services.submit(board.id, value) }
+        val result = Catching { services.submit(board, value) }
             .logOnFailure { "Leaderboard submit threw for ${board.id}" }
             .getOrDefault(SubmitResult.Failed)
 

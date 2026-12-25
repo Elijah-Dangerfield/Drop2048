@@ -128,6 +128,8 @@ import drop2048.libraries.resources.generated.resources.game_stacked_out
 import drop2048.libraries.resources.generated.resources.game_target_cell
 import drop2048.libraries.resources.generated.resources.game_start_body
 import drop2048.libraries.resources.generated.resources.game_stats
+import drop2048.libraries.resources.generated.resources.game_weekly_leaderboard
+import drop2048.libraries.resources.generated.resources.game_weekly_leaderboard_explainer
 import drop2048.libraries.resources.generated.resources.share_run
 import drop2048.libraries.resources.generated.resources.upsell_card_action
 import drop2048.libraries.resources.generated.resources.upsell_card_body
@@ -758,6 +760,7 @@ private fun StartOverlay(
 private fun MenuOptions(
     onAction: (GameAction) -> Unit,
     share: Boolean = false,
+    leaderboard: Boolean = false,
 ) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(OptionGap, Alignment.CenterHorizontally),
@@ -769,6 +772,11 @@ private fun MenuOptions(
         }
         OverlayOption(stringResource(Res.string.game_stats)) { onAction(GameAction.ShowStats) }
         OverlayOption(stringResource(Res.string.game_settings)) { onAction(GameAction.OpenSettings) }
+        if (leaderboard) {
+            OverlayOption(stringResource(Res.string.game_weekly_leaderboard)) {
+                onAction(GameAction.OpenLeaderboard)
+            }
+        }
     }
 }
 
@@ -912,7 +920,7 @@ private fun StackedOutOverlay(
     onAction: (GameAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GameOverlay(kind = OverlayKind.GameOver, modifier = modifier) {
+    GameOverlay(kind = OverlayKind.GameOver, modifier = modifier, scrollable = true) {
         OverlayHeadline(stringResource(Res.string.game_stacked_out))
         Row(horizontalArrangement = Arrangement.spacedBy(StatGap)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -970,7 +978,14 @@ private fun StackedOutOverlay(
                 onAction(GameAction.ContinueAgain)
             }
         }
-        MenuOptions(onAction = onAction, share = true)
+        MenuOptions(onAction = onAction, share = true, leaderboard = state.leaderboardOffered)
+        // D34. One quiet option among the others, so it cannot compete with
+        // Drop again or the continue, and one line the first time it appears.
+        // The line describes the board. It never says this score is on it,
+        // because a signed-out player's is not.
+        if (state.leaderboardOffered && state.leaderboardExplainer) {
+            OverlayHint(stringResource(Res.string.game_weekly_leaderboard_explainer))
+        }
         if (state.showUpsell) {
             ProUpsellCard(
                 title = stringResource(Res.string.upsell_card_title),
@@ -1057,6 +1072,7 @@ private fun OverlayHint(text: String) {
             fontWeight = FontWeight.SemiBold,
             fontSize = HintSize,
             color = GameColors.InkMuted,
+            textAlign = TextAlign.Center,
         ),
     )
 }

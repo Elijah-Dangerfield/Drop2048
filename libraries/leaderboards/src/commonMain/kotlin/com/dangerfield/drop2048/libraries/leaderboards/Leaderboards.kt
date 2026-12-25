@@ -32,9 +32,9 @@ interface Leaderboards {
 
     /**
      * Whether showing the player a way into the leaderboards would lead
-     * anywhere. False on Android, false while authentication is unresolved,
-     * false when the platform has said no, and false when `feature.leaderboards`
-     * is off.
+     * anywhere. False while authentication is unresolved, false when the
+     * platform has said no, false on an Android build whose Play Games ids are
+     * blank, and false when `feature.leaderboards` is off.
      *
      * True includes [GameServicesStatus.SignInRequired], because opening the
      * dashboard in that state presents the sign-in screen we held back at

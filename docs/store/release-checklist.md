@@ -261,9 +261,9 @@ or a file.
 6. ~~**Confirm `drop2048.app` is yours.**~~ Closed 2026-09-21 by not buying a domain. `share_footer`
    is `nightjarlabs.llc`, and `legal.termsUrl` / `legal.privacyUrl` compile to
    `https://nightjarlabs.llc/doublestack/terms` and `/privacy`.
-7. **Whether Play Games is in v1**, SPEC 15 says no and Android binds an inert seam. Saying yes
-   means a Play Games project, a second id per board, and re-answering the IARC "users interact"
-   question (`age-rating.md` §3.1).
+7. **Play Games.** The Android code and ids are in (D34). The release that carries them needs the
+   IARC "users interact" question re-answered (`age-rating.md` §3.1) and the User IDs row added to
+   the Data safety form (`data-safety.md` §4).
 
 ### Accounts and credentials
 

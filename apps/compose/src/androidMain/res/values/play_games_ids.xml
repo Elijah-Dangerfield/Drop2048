@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Play Games Services. This file is the only place these two ids live.
+
+  Both come from Play Console > Play Games Services > Setup and management >
+  Configuration ("Get resources" prints them). Leave either one blank and the
+  Android build has no leaderboards at all: the SDK is not initialised, no entry
+  point is drawn and no score is sent.
+
+  These are the values for com.dangerfield.drop2048. Debug builds install as
+  com.dangerfield.drop2048.debug, which the Play Games project does not know, so
+  src/androidDebug/res/values/play_games_ids.xml overrides both with blanks.
+
+  play_games_project_id       the numeric project id shown under the game name.
+  play_games_leaderboard_id   the id of the one score leaderboard (starts "Cgk").
+                              One board is enough: Play shows daily, weekly and
+                              all-time views of it.
+-->
+<resources>
+    <string name="play_games_project_id" translatable="false">363734562311</string>
+    <string name="play_games_leaderboard_id" translatable="false">CgkIh-yTgssKEAIQAA</string>
+</resources>

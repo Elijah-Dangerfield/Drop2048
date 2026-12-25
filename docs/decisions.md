@@ -6,6 +6,38 @@ the decision, alternatives considered, and *why*. Newest first.
 
 ---
 
+## 2026-12-25 · D34. The weekly board is the main one, and Android uses Play Games
+
+**Decision:** the weekly leaderboard is the board the game points players at. The stacked-out sheet
+and the achievements screen both open it. Android gets leaderboards through Google Play Games
+Services v2, with one Play leaderboard standing in for both of the boards iOS has.
+
+**Weekly over daily.** The game has very few players, so a daily board would be empty most days. A
+week is long enough for a player to come back and beat their own entry, and it still resets often
+enough that a newcomer starts level with everyone else. All-time is still there inside the
+platform's own dashboard, one tap from the weekly view.
+
+**Play Games over our own backend.** A board of our own needs accounts or some other identity, a
+way to reject forged scores, moderation of names and a privacy story for all of it. SPEC 20 says the
+game has no accounts. Play Games already has the identity, the names and the screen, and it is what
+Game Center is on iOS, so both platforms sit behind the same `GameServices` seam.
+
+**One board on Android.** A Play leaderboard has daily, weekly and all-time views built in. Android
+sends each score once, to one board id, and "weekly" is the view it opens. Sending to two boards
+would post every score twice. Achievements are not posted to Play Games.
+
+**Blank ids mean off.** The project id and the board id live in
+`apps/compose/src/androidMain/res/values/play_games_ids.xml`. While either is blank the SDK is not
+initialised, nothing is drawn and nothing is sent. Debug builds are in that state on purpose: their
+application id ends in `.debug`, which the Play Games project has no credential for, so
+`src/androidDebug` overrides both ids with blanks. The manifest removes the SDK's own init provider
+so that this is true, and `PlayGamesServices` initialises it from `Application.onCreate` instead.
+
+**Nothing claims a score was posted.** The player may be signed out, offline or on a build with no
+ids, so the sheet offers the board and says how it works. It does not say the score is on it.
+
+---
+
 ## 2026-12-21 · D31. The board moves on one clock
 
 **Decision:** a drop's whole resolution is worked out before it plays. `Pace.schedule` in

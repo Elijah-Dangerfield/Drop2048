@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -234,6 +236,53 @@ class GameScreenScreenshotTest {
     }
 
     /**
+     * D34's "Weekly leaderboard" option with its one-time line, on the sheet a
+     * first-time player actually sees: a new best, and no Pro card.
+     *
+     * What it pins is that the option reads as one of the quiet ones. It wraps
+     * to a line of its own under Share, Stats and Settings, and neither it nor
+     * the line under it is allowed to look like a second button.
+     */
+    @Test
+    fun stackedOutWithLeaderboard() = compose.captureScreen("game-stacked-out-leaderboard") {
+        leaderboardSheet().copy(newBest = true, leaderboardExplainer = true)
+    }
+
+    /**
+     * The tallest sheet that carries the option: a new best, the second
+     * continue and the one-time line together, on the short phone. The view
+     * model keeps the option off the Pro-card sheet, which is taller still.
+     */
+    @Test
+    fun stackedOutWithLeaderboardAndContinue() = compose.captureScreen("game-stacked-out-leaderboard-continue") {
+        leaderboardSheet().copy(newBest = true, continueAvailable = true, leaderboardExplainer = true)
+    }
+
+    /**
+     * The same first sheet at Android's largest stock text size. It does not all
+     * fit, and what this frame pins is how it fails: the headline, the score and
+     * Drop again are on screen and the rest scrolls, rather than the sheet being
+     * centred with both ends cut off.
+     */
+    @Test
+    fun stackedOutWithLeaderboardAtLargeText() = compose.captureScreen(
+        name = "game-stacked-out-leaderboard-large-text",
+        fontScale = LargeFontScale,
+    ) {
+        leaderboardSheet().copy(newBest = true, leaderboardExplainer = true)
+    }
+
+    private fun leaderboardSheet() = playingState().copy(
+        phase = GamePhase.StackedOut,
+        board = dangerBoard(),
+        falling = null,
+        ghost = null,
+        inDanger = true,
+        biggestTier = 512,
+        leaderboardOffered = true,
+    )
+
+    /**
      * The four landing previews, one per test because
      * `ComposeContentTestRule.setContent` may only be called once per rule.
      *
@@ -326,11 +375,13 @@ class GameScreenScreenshotTest {
 private fun ComposeContentTestRule.captureScreen(
     name: String,
     withBanner: Boolean = false,
+    fontScale: Float = 1f,
     state: () -> GameUiState,
 ) {
     setContent {
         CompositionLocalProvider(
             LocalInspectionMode provides true,
+            LocalDensity provides Density(LocalDensity.current.density, fontScale),
             LocalBannerSurface provides if (withBanner) FilledBannerSurface else LocalBannerSurface.current,
         ) {
             PreviewContent {
@@ -432,6 +483,9 @@ private fun ghostState(falling: Block) = playingState().copy(
     falling = FallingBlock(falling, Cell(2, 2)),
     ghost = Cell(2, 6),
 )
+
+/** Android's "Largest" font size on a stock phone. */
+private const val LargeFontScale = 1.3f
 
 private const val COLS = 5
 private const val ROWS = 8

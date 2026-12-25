@@ -4,6 +4,7 @@ import com.dangerfield.drop2048.libraries.config.AppConfigMap
 import com.dangerfield.drop2048.libraries.gameconfig.LeaderboardsEnabled
 import com.dangerfield.drop2048.libraries.leaderboards.GameServices
 import com.dangerfield.drop2048.libraries.leaderboards.GameServicesStatus
+import com.dangerfield.drop2048.libraries.leaderboards.Leaderboard
 import com.dangerfield.drop2048.libraries.leaderboards.SubmitResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,8 +57,8 @@ class FakeGameServices(
         startCalls++
     }
 
-    override suspend fun submit(leaderboardId: String, value: Long): SubmitResult {
-        submissions += leaderboardId to value
+    override suspend fun submit(board: Leaderboard, value: Long): SubmitResult {
+        submissions += board.id to value
         if (throwOnSubmit) error("Game Center exploded")
         return result
     }
@@ -68,8 +69,8 @@ class FakeGameServices(
         return reportResult
     }
 
-    override suspend fun presentDashboard(leaderboardId: String?) {
-        dashboards += leaderboardId
+    override suspend fun presentDashboard(board: Leaderboard?) {
+        dashboards += board?.id
     }
 }
 
