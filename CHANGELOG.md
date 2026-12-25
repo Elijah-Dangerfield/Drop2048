@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Elijah-Dangerfield/Drop2048/compare/v0.4.0...v0.5.0) (2026-12-25)
+
+
+### Features
+
+* smoother dragging, faster blocks and an Android leaderboard ([#10](https://github.com/Elijah-Dangerfield/Drop2048/issues/10)) ([4cb850d](https://github.com/Elijah-Dangerfield/Drop2048/commit/4cb850d85358aee5d30f9b41ffaeed4a755cfaa6))
+
 ## [0.4.0](https://github.com/Elijah-Dangerfield/Drop2048/compare/v0.3.3...v0.4.0) (2026-12-22)
 
 
