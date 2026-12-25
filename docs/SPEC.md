@@ -986,6 +986,15 @@ posted to Play Games.
 **The weekly board is the main one** (D34). It is the board every entry point opens, on both
 platforms. All-time stays available inside the platform's own dashboard.
 
+**There are two entry points**, both drawn only while `Leaderboards.isOfferable` is true: the row on
+the achievements screen, and a quiet "Weekly leaderboard" option on the stacked-out sheet beside
+Share, Stats and Settings. The sheet shows it only for a run that could post a score, so never for
+the tutorial, a debug run or a reel. The first sheet that offers it also carries one line, "Scores
+reset every week, so everyone starts even.", shown once per install (`AppData.leaderboardExplained`).
+The sheet that carries the Pro card has neither, because it is already as tall as a short phone.
+The stacked-out sheet scrolls when large text or landscape leaves it too little room. Nothing on the sheet says the score was
+posted, because a signed-out player's was not.
+
 ## 16. Accessibility
 
 Not an afterthought and not a settings-screen checkbox exercise.

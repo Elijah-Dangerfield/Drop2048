@@ -94,6 +94,8 @@
     <string name="game_biggest">Biggest</string>
     <string name="game_drop_again">Drop again</string>
     <string name="game_stats">Stats</string>
+    <string name="game_weekly_leaderboard">Weekly leaderboard</string>
+    <string name="game_weekly_leaderboard_explainer">Scores reset every week, so everyone starts even.</string>
 
     <string name="stats_title">Stats</string>
     <string name="stats_empty">Finish a run to see your stats here.</string>
@@ -299,7 +301,7 @@
     <string name="achievements_locked">Locked</string>
     <string name="achievements_progress">%1$s / %2$s</string>
     <string name="achievements_unlocked">Achievement unlocked</string>
-    <string name="achievements_leaderboards">Leaderboards</string>
+    <string name="achievements_leaderboards">Weekly leaderboard</string>
     <string name="achievements_close">Close</string>
 
     <string name="achievements_group_firsts">Firsts</string>

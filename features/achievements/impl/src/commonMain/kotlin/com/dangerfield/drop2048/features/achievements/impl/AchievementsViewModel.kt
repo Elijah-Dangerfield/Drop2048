@@ -15,7 +15,8 @@ import com.dangerfield.drop2048.libraries.leaderboards.Leaderboards
 import me.tatarka.inject.annotations.Inject
 
 /**
- * The badge grid, and the one entry point the platform leaderboards have.
+ * The badge grid, and one of the two entry points the platform leaderboards
+ * have. The other is the stacked-out sheet, and both open the weekly board (D34).
  *
  * The history comes from [AchievementsRepository] and is **observed** rather
  * than read once: the fold re-runs whenever a fact or an unlock lands, so a
@@ -23,8 +24,8 @@ import me.tatarka.inject.annotations.Inject
  * still behind it — shows up without a refresh.
  *
  * [Leaderboards.isOfferable] decides whether the leaderboards row is drawn at
- * all. It is false on Android and false while Game Center is unresolved, and a
- * row that leads nowhere is worse than no row.
+ * all. It is false while the platform is unresolved or has said no, and a row
+ * that leads nowhere is worse than no row.
  */
 @Inject
 class AchievementsViewModel(
@@ -58,7 +59,7 @@ class AchievementsViewModel(
             AchievementsAction.Back -> sendEvent(AchievementsEvent.NavigateBack)
             is AchievementsAction.Select -> action.updateState { it.copy(selectedId = action.id) }
             AchievementsAction.CloseDetail -> action.updateState { it.copy(selectedId = null) }
-            AchievementsAction.OpenLeaderboards -> leaderboards.openDashboard(Leaderboard.AllTimeScore)
+            AchievementsAction.OpenLeaderboards -> leaderboards.openDashboard(Leaderboard.WeeklyScore)
         }
     }
 

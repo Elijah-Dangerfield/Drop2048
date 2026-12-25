@@ -86,12 +86,12 @@ class AchievementsViewModelTest : CoroutineTest() {
     }
 
     @Test
-    fun openingTheLeaderboardsAsksForTheAllTimeBoard() = runUnitTest {
+    fun openingTheLeaderboardsAsksForTheWeeklyBoard() = runUnitTest {
         val leaderboards = FakeLeaderboards()
         val viewModel = viewModel(leaderboards = leaderboards)
         viewModel.takeAction(AchievementsAction.OpenLeaderboards)
 
-        assertEquals(listOf<Leaderboard?>(Leaderboard.AllTimeScore), leaderboards.dashboards)
+        assertEquals(listOf<Leaderboard?>(Leaderboard.WeeklyScore), leaderboards.dashboards)
     }
 
     @Test
