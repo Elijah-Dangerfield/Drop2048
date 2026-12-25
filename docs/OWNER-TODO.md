@@ -52,11 +52,10 @@ ever been rendered on iOS** — the screenshot harness is Robolectric, so all 26
 
 The game is playable, persisted, and now looks like the handoff. Nobody but an agent has played it.
 
-1. **The 500ms opening.** Three candidate curves produced outcomes identical to the digit, so the
-   change is measurably risk-free — and no human has felt it. With ▼ now a hard drop (D21), level 4
-   arrives in about 33 seconds rather than 223 for a player who never touches it.
-2. **Does drag steering read as locked to the finger?** It is absolute-from-grab-point per the
-   handoff. The flick thresholds (30dp, 450ms) are unvalidated guesses.
+1. **The 400 ms opening** (D33). You asked for faster blocks after playing 0.4.0. Say whether 0.5.0
+   is fast enough.
+2. **Does dragging feel right?** The block now follows the finger (D32). The settle speed and the
+   flick thresholds (30dp, 450ms) are guesses.
 3. **Is the re-paced cascade right?** C3a found it was far too fast to read — the chain callout
    held for three frames and the 2048 existed for 400ms before its own burst erased it. It is now
    paced per step kind. Measured as readable; not yet judged as *good*.
