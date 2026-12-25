@@ -35,13 +35,13 @@ import kotlinx.serialization.json.put
 object ConfigCatalog {
 
     private val SPEED_CURVE = listOf(
-        500,
-        470, 440, 410,
-        380, 350, 325, 300,
-        270, 245, 220, 200,
-        185, 170, 158, 148,
-        140, 133, 127, 122,
-        118,
+        400,
+        370, 342, 316,
+        292, 270, 250, 232,
+        216, 201, 187, 175,
+        164, 154, 145, 137,
+        131, 126, 122, 118,
+        115,
     )
 
     val entries: List<ManifestEntry> = listOf(

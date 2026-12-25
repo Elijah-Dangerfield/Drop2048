@@ -428,20 +428,27 @@ weighing against was already being paid.
 
 | Level | ms per row |
 |---|---|
-| 1 | 500 |
-| 2-4 | 470, 440, 410 |
-| 5-8 | 380, 350, 325, 300 |
-| 9-12 | 270, 245, 220, 200 |
-| 13-16 | 185, 170, 158, 148 |
-| 17-20 | 140, 133, 127, 122 |
-| 21+ | 118, minus 2 per level, floor 90 |
+| 1 | 400 |
+| 2-4 | 370, 342, 316 |
+| 5-8 | 292, 270, 250, 232 |
+| 9-12 | 216, 201, 187, 175 |
+| 13-16 | 164, 154, 145, 137 |
+| 17-20 | 131, 126, 122, 118 |
+| 21+ | 115, minus 2 per level, floor 90 |
+
+**This table is D33's, cut after 0.4.0.** The owner played 0.4.0 and ruled that the blocks fall too
+slowly. Level 1 went from 500 to 400, so a block crosses the eight rows in 3.2 seconds instead of 4,
+and the middle levels arrive about two levels sooner. The floor and the tail step did not move. The
+table through 0.4.0 was `500, 470, 440, 410, 380, 350, 325, 300, 270, 245, 220, 200, 185, 170, 158,
+148, 140, 133, 127, 122, 118`. The history below is about that table and the one before it, and its
+figures were measured on them.
 
 **The floor is load-bearing.** Past roughly
 level 20 speed stops being the pressure and the rising spawn floor carries the difficulty.
 Without the floor this stops being a puzzle and becomes a reflex test, which is a different and
 worse game.
 
-**Levels 1-8 were re-cut in C1c and the rest of the curve is untouched.** They were
+**Levels 1-8 were re-cut in C1c and the rest of the curve was left alone until D33.** They were
 `700, 620, 550, 490, 430, 380, 340, 300`. C3 played the shipped screen and reported the opening as
 slack; the clocked harness in 4.4 then measured it, and the diagnosis and the fix came apart:
 
@@ -470,7 +477,7 @@ deciding against a budget that reaches 720ms at the floor, so time does bite lat
 measured share of drops that miss their column doubled. It is still true that 6's drop control, not
 the curve, sets how fast a run goes.
 
-**The curve was kept at 500ms through C1e and through D21, and the pacing column is hard drop's.**
+**The curve was kept at 500ms through C1e, D21 and 0.4.0, and the pacing column is hard drop's.**
 A level-1 drop takes **0.54s** for a player who uses ▼ against **4.15s** for one who never does,
 and time to level 4 is **33s** against **223s**. C1e measured the intermediate nudge at 0.96s and
 88% of the gap; D21 returns the game to the fast end of that bracket, and no balance pass was
@@ -482,6 +489,12 @@ block for anyone who uses it. And a faster opening was measured
 the first band's acceleration from 40% to 25%. What is left of the opening's dead time belongs to a
 player who never presses ▼, which is a tutorial problem (13), not a curve problem. Full tables in
 `BUILD-PLAN.md` C1e.
+
+**D33 replaces that rejection.** It was made on measurements that found speed to be pacing and
+nothing else, which is still what they say. The owner's objection after playing 0.4.0 was to the
+pacing itself. D33's curve also opens at 400 but keeps accelerating, 42% across levels 1 to 8, where
+the rejected one slowed its climb to rejoin the old curve at level 8. It has passed the harness tests
+and has not been played. If the game also needs to get harder, `blocksPerLevel` is still the lever.
 
 ### 5.6 Undo
 

@@ -6,6 +6,35 @@ the decision, alternatives considered, and *why*. Newest first.
 
 ---
 
+## 2026-12-25 · D33. Blocks fall faster
+
+**Decision:** `SpeedCurve.DEFAULT_MS_PER_ROW` is now `400, 370, 342, 316, 292, 270, 250, 232, 216,
+201, 187, 175, 164, 154, 145, 137, 131, 126, 122, 118, 115`. The 90 ms floor and the 2 ms step past
+level 21 are unchanged.
+
+**Why:** the owner played 0.4.0 and said the blocks fall far too slowly. Level 1 goes from 500 to
+400 ms a row, so a block crosses the board in 3.2 seconds instead of 4, and the middle levels arrive
+about two levels sooner.
+
+**This replaces an earlier call.** SPEC 5.5 records a 400 ms opening being measured and rejected in
+C1e. That was decided on the harness, which has only ever found speed to change pacing, never scores
+or how runs end. The owner's objection is to the pacing. If the game also needs to get harder,
+`blocksPerLevel` is the thing to change.
+
+**What it reaches:** new runs. A run saved under the old curve keeps it until that run ends, because
+a run carries its own config. The tutorial runs with the clock stopped, and the determinism digest
+does not include the curve. The server's copy of the default in `ConfigCatalog.kt` matches, but
+nothing was deployed, so this ships with the next app update.
+
+**The store preview stays on the old curve.** Its scenes are timed to the millisecond, and at the new
+speed the blocks reach the stack before their scripted inputs, which `ReelSceneTest` caught.
+`ReelScene` now names the 0.4.0 curve itself. Recording the preview at the new speed means retiming
+all four scenes first.
+
+**Not done:** nobody has played it yet.
+
+---
+
 ## 2026-12-25 · D32. A finger carries the falling block
 
 **Decision:** while a finger is on the board, the falling block is drawn where the finger is, between
