@@ -1,0 +1,1 @@
+Blocks now follow your finger when you drag them, and they fall a little faster. There's also a leaderboard now, through Google Play Games, with scores that reset every week.
