@@ -392,6 +392,81 @@ against a known next block would give the tail past 1024 an honest ceiling.
 
 ## Later
 
+### Dragging feels laggy on iOS
+
+Owner, 2026-12-24, passing on player feedback: iOS can be pretty laggy, mostly while dragging a
+block left and right. The block doesn't move as expected and sometimes jumps across at different
+speeds. The owner asked for a look at recompositions and state handling in general.
+
+**Find out which version they played.** 0.4.0 replaced the board's animation and moved sound off the
+main thread on iOS, so a report about 0.3.3 may be partly fixed already.
+
+Reading the 0.4.0 code turned up these suspects. None has been measured on a phone:
+
+- **Uneven sideways speed.** `FallingBody.Slide` takes `Motion.StepSideMillis` for any distance, so
+  a three-column jump moves three times as fast as a one-column step. Crossing another column
+  mid-slide starts a new slide from wherever the block is, so a steady drag speeds up and slows down.
+- **The block follows columns, not the finger.** `steering` in `GameBoard.kt` rounds to the nearest
+  column, so nothing moves until the finger is half a cell over. Drawing the block at the finger's x
+  and leaving the engine on whole columns would fix this and the uneven speed.
+- **A held finger may move the next block.** `grabbedCol` is read once per touch. If a block lands
+  mid-drag, the next one is steered from the old block's column and can jump.
+- **Work on every touch event.** Each pointer move sends a `SteerTo` action even when the column
+  hasn't changed. Skip the repeats.
+- **Wide state updates.** Each column step publishes a whole new `GameUiState`, which
+  `GameFeatureEntryPoint` collects at the top of the screen. Check how much recomposes per step.
+
+Measure first, with a release build on a real iPhone: Instruments for dropped frames, Compose
+compiler reports for what can't be skipped, and recomposition counts during a drag. Debug builds and
+the simulator are slow for unrelated reasons. Check a 120 Hz and a 60 Hz phone.
+
+**Done when** a slow drag and a fast swipe both track the finger with no visible jumps, and a release
+build holds the phone's frame rate through a drag and a long chain.
+
+### Make the blocks fall faster
+
+Owner, 2026-12-24, after playing: the blocks fall way too slowly. Paused by the owner the same day.
+
+A new `SpeedCurve.DEFAULT_MS_PER_ROW` was tried and passed the `:libraries:cascade`,
+`:libraries:gameconfig` and `:tools:balance` tests. It hasn't been played yet:
+
+`400, 370, 342, 316, 292, 270, 250, 232, 216, 201, 187, 175, 164, 154, 145, 137, 131, 126, 122, 118, 115`
+
+Level 1 goes from 500 to 400 ms a row, so a block crosses the board in 3.2 seconds instead of 4. The
+middle levels arrive about two levels sooner. The 90 ms floor and the 2 ms tail step stay. The
+harness has measured speed as pacing only, with no effect on scores or how runs end, so
+`blocksPerLevel` is the thing to change if the game also needs to get harder.
+
+It also touches the copy of the curve in the server's `ConfigCatalog.kt`, `SpeedCurveTest`,
+`Curves.kt`'s comments, SPEC 5.5 and `decisions.md`. SPEC 5.5 records a 400 ms opening being rejected
+in C1e, and the owner's call replaces that. `speed.curve` is also a remote key, but on
+2026-12-24 `drop2048-server-prod.fly.dev` did not resolve, so plan on an app update.
+
+### Leaderboards on Android
+
+Owner, 2026-12-24. Android has none today: `NoGameServices` does nothing, so the row never shows.
+Two ways to do it:
+
+- **Google Play Games.** Built into the store, and no backend to run. It replaces `NoGameServices`,
+  whose KDoc maps each call. It needs a Play Games Services project and a second id per board and
+  achievement. Android players would only be ranked against other Android players.
+- **Our own leaderboard.** One board across iOS and Android. It needs score endpoints, a player name
+  or id, cheating checks and moderation. `apps/server` only serves config today, the app has no
+  accounts, and the privacy policy and store privacy answers would change.
+
+Start with Play Games unless a shared board is the point. `OWNER-TODO.md` has the matching decision.
+
+### Tell people about the leaderboard in onboarding
+
+Owner, 2026-12-24, who called it the daily leaderboard. There isn't one: D24 removed it, D27 removed
+the Daily Challenge, and the live boards are all-time and weekly. **Ask first:** point people at the
+weekly board, or bring a daily one back.
+
+The only way in today is a row on the achievements screen. A mention after the first finished run
+may work better than one in the tutorial, since the player has a score by then. Show it only when
+`Leaderboards.isOfferable` is true, or Android and signed-out players get a pitch for something
+they can't open.
+
 ### Zen mode is nearly free
 
 SPEC 2 cut it. It is a one-line engine change (never tick) plus a Pro gate, and Pro exists now —
