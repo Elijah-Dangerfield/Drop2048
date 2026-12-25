@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dangerfield.drop2048.features.settings.ControlScheme
+import com.dangerfield.drop2048.libraries.achievements.AchievementId
 import com.dangerfield.drop2048.libraries.ads.LocalBannerSurface
 import com.dangerfield.drop2048.libraries.cascade.Block
 import com.dangerfield.drop2048.libraries.cascade.BlockValue
@@ -232,7 +233,10 @@ fun GameScreen(
                     verticalArrangement = Arrangement.spacedBy(RootGap),
                 ) {
                     GameHeader(
-                        state = state,
+                        score = state.score,
+                        best = state.best,
+                        level = state.level,
+                        levelFraction = state.levelFraction,
                         onPause = { onAction(GameAction.Pause) },
                         enabled = state.phase == GamePhase.Playing || state.phase == GamePhase.Resolving,
                     )
@@ -276,9 +280,14 @@ fun GameScreen(
                 }
             }
 
-            TutorialLayer(state = state, onAction = onAction)
+            TutorialLayer(
+                tutorial = state.tutorial,
+                phase = state.phase,
+                arrows = state.arrowsOnScreen,
+                onAction = onAction,
+            )
 
-            UnlockLayer(state = state, onAction = onAction)
+            UnlockLayer(unlocked = state.unlocked, onAction = onAction)
 
             if (state.confirmingQuit) {
                 QuitConfirmDialog(onAction = onAction)
@@ -337,11 +346,11 @@ private fun GameBackHandler(phase: GamePhase, onAction: (GameAction) -> Unit) {
  * `GameCallout`.
  */
 @Composable
-private fun BoxScope.UnlockLayer(state: GameUiState, onAction: (GameAction) -> Unit) {
-    if (state.unlocked.isEmpty()) return
+private fun BoxScope.UnlockLayer(unlocked: List<AchievementId>, onAction: (GameAction) -> Unit) {
+    if (unlocked.isEmpty()) return
 
     val label = stringResource(Res.string.achievements_unlocked)
-    val items = state.unlocked.map { id ->
+    val items = unlocked.map { id ->
         UnlockToastItem(
             glyph = AchievementCopy.glyph(id),
             label = label,
@@ -390,11 +399,15 @@ private fun QuitConfirmDialog(onAction: (GameAction) -> Unit) {
  * all, so the board is never dimmed while somebody is aiming at it.
  */
 @Composable
-private fun BoxScope.TutorialLayer(state: GameUiState, onAction: (GameAction) -> Unit) {
-    val frame = state.tutorial
-        ?.takeIf { state.phase == GamePhase.Playing || state.phase == GamePhase.Resolving }
+private fun BoxScope.TutorialLayer(
+    tutorial: TutorialFrame?,
+    phase: GamePhase,
+    arrows: Boolean,
+    onAction: (GameAction) -> Unit,
+) {
+    val frame = tutorial
+        ?.takeIf { phase == GamePhase.Playing || phase == GamePhase.Resolving }
         ?.takeIf { it.speaks }
-    val arrows = state.arrowsOnScreen
 
     FocusScrim(spotlight = frame?.let { Spotlight(it.focus.spotlightKeys(arrows)) }) {
         if (frame != null) {
@@ -652,7 +665,10 @@ private fun ColumnScope.BannerStrip(onAction: (GameAction) -> Unit) {
  */
 @Composable
 private fun GameHeader(
-    state: GameUiState,
+    score: Long,
+    best: Long,
+    level: Int,
+    levelFraction: Float,
     onPause: () -> Unit,
     enabled: Boolean,
     modifier: Modifier = Modifier,
@@ -665,7 +681,7 @@ private fun GameHeader(
         Column(modifier = Modifier.weight(1f)) {
             StatLabel(stringResource(Res.string.game_score).uppercase())
             ScoreCounter(
-                score = state.score.toInt(),
+                score = score.toInt(),
                 style = TextStyle(
                     fontFamily = FredokaFontFamily,
                     fontWeight = FontWeight.Bold,
@@ -676,7 +692,7 @@ private fun GameHeader(
                 punches = true,
             )
             BasicText(
-                text = stringResource(Res.string.game_best_score, groupThousands(state.best.toInt())),
+                text = stringResource(Res.string.game_best_score, groupThousands(best.toInt())),
                 style = TextStyle(
                     fontFamily = NunitoFontFamily,
                     fontWeight = FontWeight.SemiBold,
@@ -698,7 +714,7 @@ private fun GameHeader(
             ) {
                 StatLabel(stringResource(Res.string.game_level_label).uppercase())
                 FixedWidthDigits(
-                    text = state.level.toString(),
+                    text = level.toString(),
                     style = TextStyle(
                         fontFamily = FredokaFontFamily,
                         fontWeight = FontWeight.Bold,
@@ -707,7 +723,7 @@ private fun GameHeader(
                     ),
                 )
             }
-            LevelMeter(fraction = state.levelFraction)
+            LevelMeter(fraction = levelFraction)
         }
 
         PauseButton(

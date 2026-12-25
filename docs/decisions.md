@@ -6,6 +6,36 @@ the decision, alternatives considered, and *why*. Newest first.
 
 ---
 
+## 2026-12-25 · D32. A finger carries the falling block
+
+**Decision:** while a finger is on the board, the falling block is drawn where the finger is, between
+columns. The engine still moves in whole columns, and is asked for the nearest one only when the
+finger crosses into it. `FallingBody` does the arithmetic and the pointer handler feeds it directly,
+so a finger move composes nothing and does not wait for the view model.
+
+**Why:** players on iOS said dragging lagged and jumped. The block used to wait until the finger was
+half a cell over, then slide a column in a fixed 110 ms. A three column move ran three times as fast
+as a one column step, and every touch event sent a `SteerTo` whether or not the column had changed.
+
+**What the drawing keeps to:**
+
+- It stops at the edges of the board, at the columns a tutorial drop allows, and at a column the
+  engine would refuse.
+- It is never drawn over a placed block. A carried block is held above every column it overlaps, and
+  is lifted clear before it crosses onto a higher one.
+- When the finger lifts, the block closes on its column at one cell per 120 ms, and takes 140 ms at
+  most.
+- A block with nowhere left to fall sits in its column, so locking does not move it.
+- A finger held across a landing picks the next block up from where it spawned.
+- Button steps move as they did.
+
+**Recomposition:** `GameHeader`, `TutorialLayer` and `UnlockLayer` took the whole `GameUiState`, so
+they were composed again on every gravity tick. They now take the fields they draw, and the landing
+preview is remembered. Counted with a composition tracer on the JVM, a tick went from 166 composable
+calls to 73 and a column step from 284 to 209. Frame times on a phone have not been measured.
+
+---
+
 ## 2026-12-21 · D31. The board moves on one clock
 
 **Decision:** a drop's whole resolution is worked out before it plays. `Pace.schedule` in
