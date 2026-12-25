@@ -28,7 +28,7 @@ This is **Kotlin Multiplatform**—most code is shared, but some platform featur
 ```shell
 ./gradlew :apps:compose:assembleDebug          # Android
 ./gradlew :apps:compose:compileKotlinIosSimulatorArm64  # iOS Kotlin
-xcodebuild -project apps/ios/iosApp.xcodeproj -scheme iOS -sdk iphonesimulator  # iOS full
+xcodebuild -project apps/ios/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator  # iOS full
 ```
 
 ## Module Structure
