@@ -59,8 +59,9 @@ enum class SubmitResult {
  * system framework, so Kotlin/Native already has full bindings for it and a
  * Swift shim would only add a file to keep in sync.
  *
- * **Android binding** is `NoGameServices`, which is inert. Play Games is the
- * equivalent and is not in v1.
+ * **Android binding** is `PlayGamesServices` in the same module's `androidMain`,
+ * over Play Games Services v2. It is inert until the owner fills in the two ids
+ * in `apps/compose/src/androidMain/res/values/play_games_ids.xml`.
  *
  * Implementations must not throw. The layer above treats a thrown exception and
  * a refusal identically, and it swallows both, but a seam that throws makes
@@ -81,8 +82,25 @@ interface GameServices {
      */
     fun startAuthentication()
 
+    /**
+     * Whether this platform files [board] as a board of its own.
+     *
+     * False means another board's submission already covers it and nothing
+     * should be sent. Play Games is the case: one Play leaderboard has daily,
+     * weekly and all-time views built in, so the weekly submission is the only
+     * one Android needs and the all-time one would be the same score sent twice.
+     */
+    fun keeps(board: Leaderboard): Boolean = true
+
+    /**
+     * Whether [reportAchievement] leads anywhere. False on Android, where
+     * platform achievements are out of scope, so the layer above drops badge
+     * reports instead of holding and retrying them forever.
+     */
+    val reportsAchievements: Boolean get() = true
+
     /** Sends one value to one board. Suspends until the platform answers. */
-    suspend fun submit(leaderboardId: String, value: Long): SubmitResult
+    suspend fun submit(board: Leaderboard, value: Long): SubmitResult
 
     /**
      * Marks one achievement fully earned on the platform.
@@ -100,8 +118,8 @@ interface GameServices {
     suspend fun reportAchievement(achievementId: String): SubmitResult
 
     /**
-     * Shows the platform's own leaderboard screen, focused on [leaderboardId]
-     * when one is given.
+     * Shows the platform's own leaderboard screen, focused on [board] when one
+     * is given.
      *
      * This is also the only place a sign-in screen is ever presented. When the
      * platform hands us one during authentication we keep it rather than showing
@@ -110,5 +128,5 @@ interface GameServices {
      * Game Center to be played. Asking to see a leaderboard is the moment the
      * player has asked.
      */
-    suspend fun presentDashboard(leaderboardId: String?)
+    suspend fun presentDashboard(board: Leaderboard?)
 }

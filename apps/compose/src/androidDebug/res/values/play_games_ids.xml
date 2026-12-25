@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds have no Play Games. Their application id ends in .debug, and the
+  Play Games project has no credential for it, so sign-in could never succeed.
+  Blank values switch the whole feature off: see the file of the same name under
+  src/androidMain for what that means and where the real ids are.
+-->
+<resources>
+    <string name="play_games_project_id" translatable="false"></string>
+    <string name="play_games_leaderboard_id" translatable="false"></string>
+</resources>

@@ -1,7 +1,7 @@
 ---
 app: Doublestack
 title: Privacy Policy
-updated: 2026-12-20
+updated: 2026-12-26
 contact: contact@nightjarlabs.llc
 ---
 
@@ -47,9 +47,11 @@ Pro removes the banner below the board and the ads between runs. With Pro you ca
 
 Pro is a one-time purchase sold through the app store you installed from. That store handles the payment and the app never sees your card, your billing address or your order details. All it learns is whether you own Pro, which it records on the device as a yes or no. We record that a purchase succeeded or failed, and nothing about the purchase itself.
 
-### Game Center (iOS)
+### Game Center (iOS) and Google Play Games (Android)
 
-On iOS, scores are submitted to Apple Game Center leaderboards under your Game Center identity. Only the score goes. We do not receive your Game Center ID, alias or nickname and we store nothing from it. Apple's handling is covered by the [Apple Privacy Policy](https://www.apple.com/legal/privacy/). Android has no leaderboards.
+On iOS, scores are submitted to Apple Game Center leaderboards under your Game Center identity. Only the score goes. We do not receive your Game Center ID, alias or nickname and we store nothing from it. Apple's handling is covered by the [Apple Privacy Policy](https://www.apple.com/legal/privacy/).
+
+On Android, if you are signed in to Google Play Games, scores are submitted to its leaderboards under your Play Games profile. Other players may see your score next to your Play Games name, depending on your Play Games settings. We do not store your Play Games name or ID. Google's Play Games software also collects usage and diagnostic data for Google. Google's handling is covered by the [Google Privacy Policy](https://policies.google.com/privacy). You can play without signing in.
 
 ### Feedback you send us
 

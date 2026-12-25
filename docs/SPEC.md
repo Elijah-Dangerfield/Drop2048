@@ -948,8 +948,8 @@ this test green. That arm is now only `MinutesPlayed`, and a new stat put on it 
 twice.
 
 **Leaderboards.** Game Center and Play Games, plus the platform's own dashboard as the in-app view.
-Two boards: all-time high score, which is the one this feature is for, and weekly high score on the
-platform's own recurring window. Sodogku shipped a Game Center implementation and then had zero
+Two boards: weekly high score on the platform's own recurring window, which is the one the game
+points players at (D34), and all-time high score. Sodogku shipped a Game Center implementation and then had zero
 production call sites for `submit` for a while; do not repeat that. The submit call site is part of
 the same chunk as the integration, and a test asserts it fires on run end.
 
@@ -973,8 +973,18 @@ build can tell a wired one from an unwired one.
 Center profile. The reporting watches the stored unlock set rather than the end of a run, which is
 what makes it survive a player who was signed out when they earned one.
 
-**Play Games is not in v1.** Android binds an inert seam, which is enough for the whole feature to
-be silent there, and the board and achievement ids do not exist in either console yet.
+**Android uses Google Play Games Services v2** (D34), through `PlayGamesServices`. One Play
+leaderboard has daily, weekly and all-time views of the same scores, so Android has one board id and
+sends each score once. Opening the weekly board opens that board's weekly view. The project id and
+the board id live in `apps/compose/src/androidMain/res/values/play_games_ids.xml`. While either is
+blank the SDK is not initialised and Android has no leaderboards at all, which is the state debug
+builds ship in. Sign-in is the platform's
+own and automatic. A player with no Play Games profile is not prompted at launch
+(`SUPPRESS_GAME_PROFILE_CREATION`), only when they tap a leaderboard entry. Achievements are not
+posted to Play Games.
+
+**The weekly board is the main one** (D34). It is the board every entry point opens, on both
+platforms. All-time stays available inside the platform's own dashboard.
 
 ## 16. Accessibility
 
